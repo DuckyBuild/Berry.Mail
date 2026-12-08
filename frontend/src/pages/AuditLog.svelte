@@ -9,7 +9,7 @@
 <script lang="ts">
   import {untrack} from "svelte";
   import Card from "../design/DesignCard.svelte";
-  import PageHeader from "../design/Widgets/PageHeader.svelte";
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import AuditEvents from "../design/Widgets/AuditEvents.svelte";
   import Button from "../design/DesignButton.svelte";
   import Dropdown from "../design/DesignDropdownButton.svelte";
@@ -33,7 +33,7 @@
   }
 </script>
 <div class="page">
-  <PageHeader title={t("auditLog")}/>
+  <PageTitle title={t("auditLog")}/>
   <Card>
     <form class="audit-filter" onsubmit={(event)=>{event.preventDefault();act(()=>load([0],action));}}>
       <Dropdown {options} selected={action} label={t("auditAction")} change={value=>action=value} disabled={busy}/>

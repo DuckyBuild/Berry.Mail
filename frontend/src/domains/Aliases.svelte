@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { untrack } from "svelte";
   import { api, ApiError } from "../services/api";
   import {
@@ -80,7 +81,7 @@
 </script>
 
 <div class="stack">
-  <h1>{t("aliases")}</h1>
+  <PageTitle icon="aliases" title={t("aliases")}/>
   <strong>{domain.name}</strong>
   <form
     onsubmit={(e) => {

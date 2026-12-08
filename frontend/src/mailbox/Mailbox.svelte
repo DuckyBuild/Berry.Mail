@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { dayBoundary, flagFilters, type FlagSelection } from "./search";
   import { onMount } from "svelte";
   import { api, ApiError } from "../services/api";
@@ -324,7 +325,7 @@
   />
 {:else if signatureOpen}
   <section class="signature">
-    <h1>{t("signature")}</h1>
+    <PageTitle title={t("signature")}/>
     <TextArea
       label={t("signatureBody")}
       rows={6}
@@ -380,7 +381,7 @@
     </nav>
     <section class="list">
       <div class="head">
-        <h1>{folder ? folderName(folder.name) : t("mailbox")}</h1>
+        <PageTitle title={folder ? folderName(folder.name) : t("mailbox")}/>
         <Button variant="plain" disabled={busy} onclick={() => act(refresh)}
           >{t("refreshMail")}</Button
         >
@@ -681,7 +682,6 @@
   section + section {
     border-inline-start: var(--size-border) solid var(--color-border);
   }
-  h1,
   h2 {
     font-size: var(--text-title-size);
     margin: 0 0 var(--space-lg);
@@ -701,14 +701,6 @@
     gap: var(--space-sm);
     min-width: 0;
     margin-bottom: var(--space-lg);
-  }
-  .head h1 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .query {
     display: flex;

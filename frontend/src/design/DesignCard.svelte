@@ -1,7 +1,10 @@
 <script lang="ts">
+  import HeadingLabel from "./Widgets/HeadingLabel.svelte";
+  import type { IconName } from "./DesignIcon.svelte";
   import type { Snippet } from "svelte";
   let {
     title,
+    icon = "list",
     children,
     actions,
     wide = false,
@@ -12,6 +15,7 @@
     tone,
   }: {
     title?: string;
+    icon?: IconName;
     children: Snippet;
     actions?: Snippet;
     wide?: boolean;
@@ -32,7 +36,7 @@
   {#if title || actions}
   <div class="head">
     <div class="heading">
-      {#if title}<h2 {id}>{title}</h2>{/if}
+      {#if title}<h2 {id}><HeadingLabel {icon} text={title}/></h2>{/if}
       {#if subtitle}<span class="subtitle">{subtitle}</span>{/if}
     </div>
     {#if actions}<div class="tools">{@render actions()}</div>{/if}

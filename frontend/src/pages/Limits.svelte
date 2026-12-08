@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { formatUnit } from "../services/format";
   import { untrack } from "svelte";
   import { api } from "../services/api";
@@ -72,7 +73,7 @@
 </script>
 
 <div class="stack">
-  <h1>{t(initial.domain ? "domainLimits" : "accountLimits")}</h1>
+  <PageTitle title={t(initial.domain ? "domainLimits" : "accountLimits")}/>
   <strong>{initial.name}</strong>
   <div>{t("limitsUsed")} · {formatUnit(BigInt(usage.used), "byte", lang)}</div>
   <div>

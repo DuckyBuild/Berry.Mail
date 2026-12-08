@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { onDestroy, untrack } from "svelte";
   import { api, ApiError } from "../services/api";
   import { attachmentSelectionError } from "./attachmentSelection";
@@ -218,7 +219,7 @@
 
 <svelte:window onbeforeunload={unload} onkeydown={shortcut} />
 <section class="compose">
-  <h1>{t("compose")}</h1>
+  <PageTitle title={t("compose")}/>
   <div class="address">
     <SenderPicker bind:value={content.from} disabled={busy} {t}/>
     <Field
@@ -341,7 +342,6 @@
     gap: var(--space-md);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  h1,
   h2,
   p {
     margin: 0;

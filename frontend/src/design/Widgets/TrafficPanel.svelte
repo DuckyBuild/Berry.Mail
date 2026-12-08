@@ -11,7 +11,7 @@
   } = $props();
 </script>
 
-<DesignCard title={t("overviewTraffic")} wide subtitle={t("eyebrowTraffic")} {actions}>
+<DesignCard icon="queue" title={t("overviewTraffic")} wide subtitle={t("eyebrowTraffic")} {actions}>
   <TrafficChart {days} {lang} {t}/>
   <TrafficTable {days} {lang} {t}/>
 </DesignCard>

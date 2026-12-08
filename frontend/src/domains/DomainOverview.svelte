@@ -22,7 +22,7 @@
 </script>
 
 <div class="DomainOverview">
-  <Card title={t("domainStatus")}>
+  <Card icon="domains" title={t("domainStatus")}>
     {#snippet actions()}
       {#if !domain.active}<Badge tone="danger">{t("inactive")}</Badge>{/if}
     {/snippet}

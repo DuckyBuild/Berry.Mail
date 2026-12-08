@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { onMount } from "svelte";
   import ServerBackups, { type BackupActivity } from "./ServerBackups.svelte";
   import Button from "../design/DesignButton.svelte";
@@ -25,7 +26,7 @@
 
 <div class="stack">
   <div class="row">
-    <h1>{t("backups")}</h1>
+    <PageTitle title={t("backups")}/>
     <Button variant="secondary" disabled={loading || busy} onclick={refresh}>{t("refreshMail")}</Button>
   </div>
   {#if error}<p class="error" role="alert">{t(error)}</p>{/if}

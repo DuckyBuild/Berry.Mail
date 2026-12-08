@@ -1,9 +1,10 @@
 <script lang="ts">
   import Card from "../DesignCard.svelte";
-  let { title, rows }: { title: string; rows: string[][] } = $props();
+  import type { IconName } from "../DesignIcon.svelte";
+  let { title, icon, rows }: { title: string; icon: IconName; rows: string[][] } = $props();
 </script>
 
-<Card {title}>
+<Card {title} {icon}>
   <dl>
     {#each rows as [label, value]}
       <div><dt>{label}</dt><dd>{value}</dd></div>

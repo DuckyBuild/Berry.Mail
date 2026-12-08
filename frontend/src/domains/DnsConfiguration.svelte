@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import {spfConfirmations,isConfirmed,confirmSenders} from "./spfConfirmation";
   import { recordResult, copyRecords, inboundGuidance, publishedMxGuidance, policyKinds, policyRecord, providerRecord, setupGuide, type Provider } from "./setupGuide";
   import { verificationDelayMs } from "./verification-delay";
@@ -195,7 +196,7 @@
 <svelte:document onvisibilitychange={() => (visible = !document.hidden)} />
 
 <div class="stack">
-  <h1>{t("dnsTitle")}</h1>
+  <PageTitle icon="dns" title={t("dnsTitle")}/>
   <strong>{plan.domain}</strong>
   {#if !plan.active}<p>{t("domainAccountsDisabled")}</p>{/if}
   <section class="record" aria-label={t("inboundListener")}>

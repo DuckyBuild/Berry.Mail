@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import CertificateEnrollment from "./CertificateEnrollment.svelte";
   import type { DailyTraffic } from "../design/Widgets/TrafficTable.svelte";
   import TrafficPanel from "../design/Widgets/TrafficPanel.svelte";
@@ -123,24 +124,16 @@
 </script>
 
 <div class="stack overview">
-  <div class="top">
-    <h1>{t("dashboardMenu")}</h1>
-    <Button variant="secondary" disabled={loading || busy} onclick={refresh}>{t("refreshMail")}</Button>
-  </div>
-  {#if updated}<div class="updated">
-      <span class="live" class:stale={!!error} aria-hidden="true"></span>
-      <time datetime={updated.toISOString()}>{updated.toLocaleString(lang)}</time>
-      <span>{t("overviewUpdated")}</span>
-    </div>{/if}
+  <PageTitle title={t("dashboardMenu")}/>
   {#if error}<p class="alert" role="alert"><span aria-hidden="true">!</span>{t(error)}</p>{/if}
   {#if snapshot}
     <div class="metrics">
-      <MetricList title={t("overviewMailServer")} rows={serverMetrics}/>
-      <MetricList title={t("overviewConnections")} rows={connections}/>
+      <MetricList icon="dns" title={t("overviewMailServer")} rows={serverMetrics}/>
+      <MetricList icon="connections" title={t("overviewConnections")} rows={connections}/>
     </div>
     <div class="cards">
       <TrafficPanel days={snapshot.server.daily_traffic} {lang} {t}/>
-      <Card title={t("overviewSystem")} subtitle={t("eyebrowSystem")}>
+      <Card icon="monitor" title={t("overviewSystem")} subtitle={t("eyebrowSystem")}>
         <dl class="facts">
           <div class="row"><dt>{t("overviewVersion")}</dt><dd>{snapshot.runtime.version}</dd></div>
           <div class="row"><dt>{t("overviewUptime")}</dt><dd>{uptime(snapshot.runtime.uptime_seconds)}</dd></div>
@@ -174,7 +167,7 @@
         </dl>
         {#if snapshot.enrollment_available}<CertificateEnrollment {t} {refresh} {expired} previous={snapshot.acme}/>{/if}
       </Card>
-      <Card title={t("mailQueue")} subtitle={t("eyebrowQueue")}>
+      <Card icon="queue" title={t("mailQueue")} subtitle={t("eyebrowQueue")}>
         {#snippet actions()}<Button variant="secondary" disabled={busy} onclick={queue}>{t("mailQueue")}</Button>{/snippet}
         <QueueSummary totals={snapshot.server.queue} {lang} {t}/>
       </Card>
@@ -182,25 +175,22 @@
   {:else if loading}
     <p role="status" class="empty">{t("loading")}</p>
   {/if}
+  {#if updated}<div class="updated">
+      <span class="live" class:stale={!!error} aria-hidden="true"></span>
+      <time datetime={updated.toISOString()}>{updated.toLocaleString(lang)}</time>
+      <span>{t("overviewUpdated")}</span>
+    </div>{/if}
 </div>
 
 <style>
   .overview {
     gap: var(--space-xl);
   }
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-md);
-  }
   .updated {
     display: flex;
     min-width: 0;
     align-items: center;
     gap: var(--space-xs) var(--space-sm);
-    margin-top: calc(var(--space-lg) * -1);
     color: var(--color-text-secondary);
     font-family: var(--font-family-mono);
     font-size: var(--text-caption-size);

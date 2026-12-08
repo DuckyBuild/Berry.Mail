@@ -23,23 +23,27 @@
   }
   li {
     display: grid;
-    gap: var(--space-xs);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-sm);
     padding-block: var(--space-md);
     border-top: var(--size-border) solid var(--color-border);
     font-size: var(--text-body-size);
     line-height: var(--text-body-line);
-  }
-  @media (min-width: 1024px) {
-    li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-lg); }
   }
   strong {
     color: var(--color-text);
     font-weight: var(--text-body-bold-weight);
   }
   .what {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--color-text-secondary);
   }
   time {
+    white-space: nowrap;
+    text-align: end;
     font-family: var(--font-family-mono);
     font-size: var(--text-caption-size);
     line-height: var(--text-caption-line);

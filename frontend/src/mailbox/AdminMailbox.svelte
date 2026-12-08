@@ -1,11 +1,12 @@
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import {onMount} from "svelte";
   import {api, ApiError, type Page} from "../services/api";
   import {formatBytes} from "../services/format";
   import type {Domain} from "../services/domain-directory";
   import Card from "../design/DesignCard.svelte";
   import NavList from "../design/DesignNavList.svelte";
-  import Dropdown from "../design/DesignDropdownButton.svelte";
+  import DomainDropdown from "../domains/DomainDropdown.svelte";
   import Button from "../design/DesignButton.svelte";
   let {t,lang}:{t:(key:string)=>string;lang:string}=$props();
   const folders = [
@@ -97,11 +98,11 @@
   onMount(()=>{void load()});
 </script>
 <div class="stack">
-  <h1>{t("mailbox")}</h1>
+  <PageTitle title={t("mailbox")}/>
   <Card flush>
   <div class="mail-layout" class:writing={composing}>
   <nav aria-label={t("mailbox")}>
-    <Dropdown variant="quiet" label={t("domains")} options={[{value:"",name:t("mailboxAllDomains")},...domains.map(d=>({value:String(d.id),name:d.name}))]} selected={domain} disabled={busy} change={v=>{if(v===domain || !leaveComposer())return;domain=v;offset=0;void load()}}/>
+    <DomainDropdown variant="quiet" label={t("domains")} options={[{value:"",name:t("mailboxAllDomains")},...domains.map(d=>({value:String(d.id),name:d.name}))]} selected={domain} disabled={busy} change={v=>{if(v===domain || !leaveComposer())return;domain=v;offset=0;void load()}}/>
     <NavList kind="button" label={t("mailbox")} current={composing?"compose":folder} disabled={busy}
       items={[{id:"compose",text:t("newMail"),icon:"compose"},...folders.map(item=>({...item,text:t("folder"+item.id)}))]}
       select={name=>{
@@ -143,7 +144,7 @@
       </button></li>
     {/each}
   </ul>{/if}
-  {#if !composing && !selected && (offset || more)}<div class="actions">
+  {#if !composing && !selected && (offset || more)}<div class="actions pagination">
     <Button disabled={busy||offset===0} onclick={()=>{offset-=pageSize;void load()}}>{t("queuePreviousShort")}</Button>
     <span aria-current="page">{(1+offset/pageSize).toLocaleString(lang)}</span>
     <Button disabled={busy||!more} onclick={()=>{offset+=pageSize;void load()}}>{t("queueNextShort")}</Button>
@@ -153,9 +154,11 @@
   </Card>
 </div>
 <style>
+  .pagination{justify-content:center}
   .reader-tools,.reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-xs)}
   .reader-actions{margin-inline-start:auto}
   .mail-layout{padding:var(--space-sm);display:grid;grid-template-columns:min(36%,calc(var(--space-xxxl)*4)) minmax(0,1fr);gap:var(--space-lg);align-items:start}
+  nav{align-self:stretch;align-content:start;border-inline-end:var(--size-border) solid var(--color-divider);padding-inline-end:var(--space-sm)}
   nav,section{display:grid;gap:var(--space-sm);min-width:0}
   section{overflow-wrap:anywhere}
   .messages{list-style:none;padding:0;margin:0}
@@ -167,5 +170,5 @@
   .metadata{display:grid;gap:var(--space-xs);text-align:end;color:var(--color-text-secondary);font-size:var(--text-caption-size);font-variant-numeric:tabular-nums}
   strong{overflow-wrap:anywhere}
   pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-  @media(max-width:600px){.writing{grid-template-columns:minmax(0,1fr)}.message-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mark,.message-row>:global(svg){display:none}}
+  @media(max-width:600px){.writing nav{border-inline-end:0;padding-inline-end:0;border-block-end:var(--size-border) solid var(--color-divider);padding-block-end:var(--space-sm)}.writing{grid-template-columns:minmax(0,1fr)}.message-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mark,.message-row>:global(svg){display:none}}
 </style>

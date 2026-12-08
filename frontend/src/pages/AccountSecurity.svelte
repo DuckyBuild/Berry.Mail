@@ -7,7 +7,7 @@
   import Badge from "../design/DesignBadge.svelte";
   import Card from "../design/DesignCard.svelte";
   import Icon from "../design/DesignIcon.svelte";
-  import PageHeader from "../design/Widgets/PageHeader.svelte";
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { api, ApiError, type Page } from "../services/api";
   type Session = {
     id: number;
@@ -154,18 +154,18 @@
   {@const path = cursors[resource]}
   {#if path.length > 1 || next !== null}
     <div class="more">
-      <Button variant="secondary" size="small" disabled={busy || path.length===1}
-        onclick={()=>act(()=>showPage(resource,path.slice(0,-1)))}>{t("queuePrevious")}</Button>
+      <Button variant="secondary" size="small" icon="chevronLeft" label={t("queuePrevious")} disabled={busy || path.length===1}
+        onclick={()=>act(()=>showPage(resource,path.slice(0,-1)))}/>
       <span aria-live="polite">{path.length.toLocaleString(lang)}</span>
-      <Button variant="secondary" size="small" disabled={busy || next===null}
-        onclick={()=>act(()=>showPage(resource,[...path,next]))}>{t("queueNext")}</Button>
+      <Button variant="secondary" size="small" icon="chevronRight" label={t("queueNext")} disabled={busy || next===null}
+        onclick={()=>act(()=>showPage(resource,[...path,next]))}/>
     </div>
   {/if}
 {/snippet}
 
 
 <div class="page">
-  <PageHeader title={t("accountSecurity")} description={t("securityDescription")} />
+  <PageTitle title={t("accountSecurity")}/>
   {#if notice}<div role="status">{t(notice)}</div>{/if}
   <!-- 넓은 화면은 같은 너비 두 칸이다. 왼쪽은 인증·세션·기록, 오른쪽은 비밀번호 변경. -->
   <div class="columns">
@@ -200,7 +200,7 @@
           {/if}
         </section>
       </Card>
-      <Card title={t("securitySessions")} flush>
+      <Card icon="monitor" title={t("securitySessions")} flush>
         {#each sessions?.items ?? [] as row (row.id)}
           <div class="row item">
             <span class="device"><Icon name="monitor" large /></span>
@@ -218,7 +218,7 @@
         {/each}
         {#if sessions}{@render pager("sessions",sessions.next)}{/if}
       </Card>
-      <Card title={t("securityHistory")} flush>
+      <Card icon="clock" title={t("securityHistory")} flush>
         {#if history && !history.items.length}<p class="empty">{t("securityNoHistory")}</p>{/if}
         {#each history?.items ?? [] as event (event.id)}
           <div class="row item event">
@@ -233,7 +233,7 @@
         {#if history}{@render pager("login-history",history.next)}{/if}
       </Card>
       {#if mailbox}
-        <Card title={t("appPasswords")}>
+        <Card icon="admins" title={t("appPasswords")}>
           <form class="inline" onsubmit={(event) => { event.preventDefault(); void act(generate); }}>
             <TextField label={t("appLabel")} bind:value={label} disabled={busy}/>
             <Button type="submit" disabled={busy || !label.trim() || !!secret}>{t("appGenerate")}</Button>
@@ -261,7 +261,7 @@
         </Card>
       {/if}
     </div>
-    <Card title={t("securityPassword")} subtitle={t("securityPasswordHelp")}>
+    <Card icon="security" title={t("securityPassword")} subtitle={t("securityPasswordHelp")}>
       <form
         onsubmit={(e) => {
           e.preventDefault();
@@ -396,7 +396,7 @@
   .more {
     display:flex;
     align-items:center;
-    justify-content:flex-end;
+    justify-content:center;
     gap:var(--space-sm);
     padding: var(--space-md) var(--space-xl);
     border-top: var(--size-border) solid var(--color-divider);

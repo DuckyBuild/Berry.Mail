@@ -239,13 +239,19 @@ async function run() {
   }
   await click("Create administrator");
   await heading("Dashboard");
+  await page.getByRole("heading", {name:"Dashboard", exact:true}).locator("svg").waitFor();
+  await page.getByRole("heading", {name:"Mail server", exact:true}).locator("svg").waitFor();
   await menu("MailBox");
   await heading("MailBox");
   const originalViewport = page.viewportSize();
   for (const width of [390, 1200]) {
     await page.setViewportSize({width, height:844});
+    const title=page.locator("header.top h1");
+    assert.equal(await title.innerText(),"MailBox");
+    assert.ok(await title.evaluate(el=>el.getBoundingClientRect().left>=el.parentElement.querySelector(".name").getBoundingClientRect().right));
     const bounds = await page.locator("article").evaluate(article => {
       const nav = article.querySelector(".mail-layout nav");
+      if (getComputedStyle(nav).borderInlineEndWidth === "0px") throw Error("Missing mailbox divider");
       const dropdown = nav.querySelector(".DesignDropdownButton button").getBoundingClientRect();
       const inbox = nav.querySelector(".DesignNavList button").getBoundingClientRect();
       if (dropdown.bottom > inbox.top || Math.abs(dropdown.left - inbox.left) > 2) throw Error("Folder selector alignment");
@@ -264,9 +270,37 @@ async function run() {
   await menu("Dashboard");
   await page.reload();
   await heading("Dashboard");
+  if(process.argv.includes("--queue-retry-button")){
+    await menu("Queue");
+    await page.getByLabel("Initial delay (minutes)").waitFor();
+    assert.equal(await page.getByRole("button",{name:"Retry policy",exact:true}).count(),0);
+    const retry=page.getByRole("button",{name:"Retry",exact:true});
+    await retry.waitFor();
+    assert.ok(await retry.isDisabled());
+    for(const width of [390,1200]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await retry.evaluate(el=>Math.abs(el.getBoundingClientRect().right-el.closest(".state-row").getBoundingClientRect().right)<2));
+    }
+    return;
+  }
   if(process.argv.includes("--audit-pages")){
+    for(const width of [390,1200]){
+      await page.setViewportSize({width,height:420});
+      const layout=await page.locator(".scroll").evaluate(panel=>{
+        const header=panel.querySelector("header.top"),bar=panel.querySelector("nav.TabBar");
+        const initialTop=header.getBoundingClientRect().top,barTop=bar.getBoundingClientRect().top;
+        panel.scrollTop=header.offsetHeight+40;
+        const result={offset:panel.scrollTop,headerShift:initialTop-header.getBoundingClientRect().top,
+          visibleBottom:header.getBoundingClientRect().bottom,barShift:bar.getBoundingClientRect().top-barTop};
+        panel.scrollTop=0;
+        return result;
+      });
+      assert.ok(layout.offset>0 && Math.abs(layout.headerShift-layout.offset)<1 && layout.visibleBottom<=0);
+      assert.equal(layout.barShift,0);
+    }
     await page.locator("dt").filter({hasText:/^CPU$/}).waitFor();
-    const updated=page.locator(".overview .updated");
+    assert.equal(await page.locator(".overview").getByRole("button",{name:"Refresh",exact:true}).count(),0);
+    const updated=page.locator(".overview > .updated:last-child");
     assert.equal((await updated.innerText()).replace(/\s+/g," ").trim(),
       (await updated.locator("time").innerText())+" Updated");
     await page.getByRole("link",{name:"Dashboard",exact:true}).waitFor();
@@ -388,10 +422,10 @@ async function run() {
     await page.setViewportSize({width,height:844});
     const centered=await emptyMessage.evaluate(message=>{
       const list=message.parentElement, rect=list.getBoundingClientRect();
-      const start=list.firstElementChild.getBoundingClientRect().bottom+parseFloat(getComputedStyle(list).rowGap);
+      const button=list.querySelector(".domain-register button").getBoundingClientRect();
       const text=message.getBoundingClientRect();
       return Math.abs(text.left+text.right-rect.left-rect.right)<2 &&
-        Math.abs(text.top+text.bottom-start-rect.bottom)<2 && rect.height>innerHeight/2;
+        Math.abs(button.top-text.bottom-parseFloat(getComputedStyle(list).rowGap))<2 && Math.abs(button.left+button.right-rect.left-rect.right)<2 && Math.abs(text.top+button.bottom-rect.top-rect.bottom)<2 && rect.height>innerHeight/2;
     });
     assert.ok(centered);
   }
@@ -458,6 +492,9 @@ async function run() {
     await wizard.getByRole("button",{name:"Check for reply"}).click();
     await wizard.getByText("Reply found in the inbox.").waitFor();
     await wizard.getByRole("button",{name:"Finish"}).click();
+    const register=page.locator(".domain-list + .domain-register");
+    await register.waitFor();
+    assert.ok(await register.evaluate(node=>Math.abs(node.getBoundingClientRect().top-node.previousElementSibling.getBoundingClientRect().bottom-parseFloat(getComputedStyle(node.parentElement).rowGap))<2));
     await openDomain("browser.example");
     await domainList();
     await click("Add domain");
@@ -509,6 +546,13 @@ async function run() {
     await page.getByLabel("Subject",{exact:true}).fill("Markdown compose check");
     const editor=page.getByRole("textbox",{name:"Markdown body"});
     await editor.click();
+    await page.keyboard.type("Plain paragraph");
+    for(const alignment of ["right","center","left"]){
+      await page.getByRole("button",{name:"Align "+alignment,exact:true}).click();
+      const block=editor.locator("[align="+alignment+"]").filter({hasText:"Plain paragraph"});
+      assert.equal(await block.evaluate(node=>getComputedStyle(node).textAlign),alignment);
+    }
+    await page.keyboard.press("Enter");
     await page.keyboard.type("##### Mailbox compose check");
     await editor.locator("h5").waitFor();
     await page.getByRole("button",{name:"Paragraph style"}).click();
@@ -547,6 +591,7 @@ async function run() {
     ].join("\n"),String(smtpPort)]);
     await menu("MailBox");
     const rows=page.getByRole("button",{name:/alice@browser.example/});
+    assert.equal(await page.locator(".pagination").evaluate(el=>getComputedStyle(el).justifyContent),"center");
     await page.getByRole("button",{name:"Next",exact:true}).click();
     await page.locator('span[aria-current="page"]').filter({hasText:"2"}).waitFor();
     await rows.first().waitFor();
@@ -978,14 +1023,12 @@ async function run() {
     assert.equal(await fact(sheet,"Last SMTP reply code").innerText(),"421 4.3.2");
     await closeDetails();
   }
-  await click("Retry policy");
   const firstDelay = page.getByLabel("Initial delay (minutes)");
   await firstDelay.fill("0");
   assert.equal(await page.getByRole("button",{name:"Save retry policy"}).isEnabled(),false);
   await firstDelay.fill("7");
   await click("Save retry policy");
   await page.getByText("Retry policy saved.",{exact:true}).waitFor();
-  await click("Retry policy");
   assert.equal(await firstDelay.inputValue(),"7");
   await page.getByRole("region",{name:"Retry policy"}).getByRole("button",{name:"Cancel",exact:true}).click();
   await awaitDeferred(1);
@@ -1181,7 +1224,7 @@ async function run() {
   assert.equal(await todayCounts.count(), 3);
   assert.equal((await todayCounts.nth(2).innerText()).trim(), "0");
   assert.ok(Number(await todayCounts.nth(1).innerText()) > 0);
-  const sampleTime = page.locator(".stack > div > time[datetime]");
+  const sampleTime = page.locator(".overview > .updated:last-child time");
   await sampleTime.waitFor();
   const disk = page.locator(".row").filter({has:page.getByText("Free space on the data volume",{exact:true})}).locator("dd");
   assert.match(await disk.innerText(),/[0-9]/);
@@ -1194,13 +1237,13 @@ async function run() {
   const cancelled = queueTotals.locator(".row").filter({has:page.getByText("Cancelled",{exact:true})}).locator("dd");
   assert.equal(await cancelled.innerText(),"1");
   await page.route(overviewRoute,route=>route.fulfill({status:503,contentType:"application/json",body:'{"error":"busy"}'}));
-  await click("Refresh");
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByRole("alert").filter({hasText:"Could not refresh server statistics."}).waitFor();
   assert.equal(await sampleTime.getAttribute("datetime"),lastSuccess);
   assert.equal(await cancelled.innerText(),"1");
   await page.unroute(overviewRoute);
   const recovered = page.waitForResponse(response=>response.url().endsWith("/statistics/overview") && response.ok());
-  if(remoteMode) await click("Refresh");
+  if(remoteMode) await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   const overviewSnapshot = await (await recovered).json();
   await page.getByRole("alert").filter({hasText:"Could not refresh server statistics."}).waitFor({state:"detached"});
   assert.notEqual(await sampleTime.getAttribute("datetime"),lastSuccess);
@@ -1209,7 +1252,7 @@ async function run() {
       ...overviewSnapshot.runtime, resident_memory_bytes:null,
     }}});
   });
-  await click("Refresh");
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await memory.filter({hasText:/^Unavailable$/}).waitFor();
   await page.unroute(overviewRoute);
   const renewalRow = page.getByText("Certificate renewal",{exact:true}).locator("..");
@@ -1234,7 +1277,7 @@ async function run() {
     await page.route(overviewRoute,route=>route.fulfill({json:{...overviewSnapshot,acme:{
       staging,hostnames:["mail.browser.example","smtp.browser.example"],http_challenge_address:staging?"127.0.0.1:8080":null,renewal
     }}}));
-    await click("Refresh");
+    await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
     await renewalRow.getByText(label,{exact:state==="renewing"}).waitFor();
     await page.getByText(staging ? "Let’s Encrypt staging" : "Let’s Encrypt production",{exact:true}).waitFor();
     await page.getByText("mail.browser.example, smtp.browser.example",{exact:true}).waitFor();

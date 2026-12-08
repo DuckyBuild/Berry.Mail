@@ -46,6 +46,26 @@
     html=copy.innerHTML;
     remember();
   }
+  const alignments:Record<string,string>={justifyLeft:"left",justifyCenter:"center",justifyRight:"right"};
+  const blocks="p,div,h1,h2,h3,h4,h5,h6,li,pre,blockquote";
+  function alignSelection(sel:Selection,align:string){
+    if(!sel.rangeCount)return;
+    const element=(node:Node|null)=>node instanceof Element?node:node?.parentElement;
+    const blockAt=(node:Node|null)=>element(node)?.closest(blocks);
+    // A fresh contenteditable can contain bare text without a paragraph.
+    if(blockAt(sel.anchorNode)===editor || blockAt(sel.focusNode)===editor){
+      document.execCommand("formatBlock",false,"p");
+    }
+    const range=sel.getRangeAt(0);
+    const targets=range.collapsed?[blockAt(sel.anchorNode)]:
+      [...editor.querySelectorAll(blocks)].filter(block=>range.intersectsNode(block));
+    for(const block of targets){
+      if(block instanceof HTMLElement && block!==editor && editor.contains(block)){
+        block.setAttribute("align",align);
+        block.style.textAlign=align;
+      }
+    }
+  }
   async function apply(cmd:string,value?:string){
     const saved=selection?.cloneRange();
     await tick();
@@ -55,7 +75,8 @@
       sel.removeAllRanges();sel.addRange(saved);
     }
     document.execCommand("styleWithCSS",false,"false");
-    document.execCommand(cmd,false,value);
+    if(sel && alignments[cmd])alignSelection(sel,alignments[cmd]);
+    else document.execCommand(cmd,false,value);
     update();
   }
   function shortcut(e:InputEvent){

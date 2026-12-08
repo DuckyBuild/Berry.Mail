@@ -1,14 +1,17 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import type {Snippet} from "svelte";
   import Icon from "./DesignIcon.svelte";
   let {
     options,
+    optionIcon,
     selected,
     choose,
     close,
     label,
     size = "medium",
   }: {
+    optionIcon?: Snippet<[{value:string;name:string}]>;
     options: { value: string; name: string }[];
     selected: string;
     choose: (s: string) => void;
@@ -69,6 +72,7 @@
       aria-checked={option.value === selected}
       onclick={() => choose(option.value)}
     >
+      {@render optionIcon?.(option)}
       <span class="text">{option.name}</span>
       <span class="check" aria-hidden="true">{#if option.value === selected}<Icon name="check" />{/if}</span>
     </button>{/each}

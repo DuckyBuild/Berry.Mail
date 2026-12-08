@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "./design/Widgets/PageTitle.svelte";
   import DnsConfiguration from "./domains/DnsConfiguration.svelte";
   import type { Plan as DnsPlan } from "./domains/setupGuide";
   import MailQueue, { readQueue, type QueuePage } from "./pages/MailQueue.svelte";
@@ -8,6 +9,7 @@
   import LoadingBar from "./design/DesignLoadingBar.svelte";
   import { pendingRequests } from "./services/api";
   import TrafficPanel from "./design/Widgets/TrafficPanel.svelte";
+  import {setPageTitle} from "./design/Widgets/pageTitle";
   import NavBars from "./design/Widgets/NavBars.svelte";
   import AuthPanel from "./design/Widgets/AuthPanel.svelte";
   import type { IconName } from "./design/DesignIcon.svelte";
@@ -86,6 +88,8 @@
     | "account"
     | "mailbox"
     | "failed";
+  let currentTitle=$state("");
+  setPageTitle({placement:()=>!roles?"page":screen==="domainDetail"?"section":"header",show:title=>currentTitle=title});
   let screen = $state<Screen>("loading"),
     lang = $state(chooseLocale(tags, null, navigator.languages, "en")),
     serverLang = "en",
@@ -534,9 +538,13 @@
   />
 {/snippet}
 <div class="shell" class:bare={!roles}>
+  <div class="panel">
+    {#if !roles}<div class="toolbar">{@render settingsMenu()}{@render loadingStatus()}</div>{/if}
+    <div class="scroll" bind:this={scroller}>
   {#if roles}
     <NavBars
       brand={t("product")}
+      pageTitle={screen==="domainDetail"?selected?.name??"":currentTitle}
       items={navItems}
       current={railCurrent}
       label={t("mainMenu")}
@@ -551,13 +559,10 @@
       select={openRail}
     />
   {/if}
-  <div class="panel">
-    {#if !roles}<div class="toolbar">{@render settingsMenu()}{@render loadingStatus()}</div>{/if}
-    <div class="scroll" bind:this={scroller}>
   {#if screen === "mailbox" && roles && !roles.server_admin}
     <div class="fill"><Mailbox {lang} {t} bind:folderId edit={v=>composing=v} expired={()=>{roles=null;go("login")}} /></div>
   {:else}
-  <main class:single={!sidebar} class:empty-domains={screen === "domains" && !domains.length}>
+  <main class:single={!sidebar} class:domains-page={screen === "domains"}>
     {#if sidebar}<aside>
       {#if setupSteps}<strong>{t("serverSetup")}</strong>
       {:else}<strong>{t("product")}</strong>{/if}
@@ -656,7 +661,7 @@
       {/snippet}
       {#snippet pageContent()}
       {#if screen === "loading"}<p role="status">{t("loading")}</p>
-      {:else if screen === "failed"}<h1>{t("product")}</h1>
+      {:else if screen === "failed"}<PageTitle title={t("product")}/>
         <Button disabled={busy} onclick={() => act(initialize)}>
           {t("retry")}
         </Button>
@@ -666,34 +671,27 @@
           {@render credentialForm()}
         </AuthPanel>
       {:else if screen === "setup" || screen === "domain" || screen === "account"}
-        <h1>
-          {t(
+        <PageTitle title={t(
             screen === "setup"
               ? "adminStep"
               : screen === "domain"
                 ? "domainStep"
                 : "accountStep",
-          )}
-        </h1>
+          )}/>
         <p>
           {screen === "account"
             ? selected?.name
             : t(screen === "setup" ? "adminHelp" : "domainHelp")}
         </p>
         {@render credentialForm()}
-      {:else if screen === "domains"}<div class="stack">
-          <div class="row">
-            <h1>{t("domains")}</h1>
-            {#if roles?.server_admin}<Button
-                disabled={busy}
-                onclick={() => wizard={domain:null}}
-              >
-                {t("domainStep")}
-              </Button>{/if}
-          </div>
+      {:else if screen === "domains"}<div class="stack" class:domains-empty={!domains.length}>
+          <PageTitle title={t("domains")}/>
           {#if !domains.length}<p class="empty-domain-message">{t("emptyDomains")}</p>{/if}
           {#if domains.length}<div class="domain-list">
             {#each domains as d (d.id)}<DomainSummaryCard domain={d} {lang} {t} disabled={busy} open={()=>{ selected = d; error = ""; screen = "domainDetail"; }}/>{/each}
+          </div>{/if}
+          {#if roles?.server_admin}<div class="domain-register">
+            <Button disabled={busy} onclick={() => wizard={domain:null}}>{t("domainStep")}</Button>
           </div>{/if}
           {#if next}<div class="actions">
             <Button
@@ -754,7 +752,7 @@
         </DomainOverview>
       {:else if screen==="domainTraffic" && selected}
         <div class="stack">
-          <h1>{selected.name}</h1>
+          <PageTitle title={selected.name}/>
           <TrafficPanel days={trafficDays} {lang} {t}>
             {#snippet actions()}
               <Button variant="secondary" disabled={busy} onclick={()=>selected && act(()=>loadTraffic(selected!))}>{t("refreshMail")}</Button>
@@ -786,7 +784,7 @@
       {:else if screen==="dns" && selected && dnsPlan}
         <DnsConfiguration serverAdmin={!!roles?.server_admin} {lang} initial={dnsPlan} domainId={selected.id} {t} {act} {busy} back={backToDomain}/>
       {:else if screen === "accounts" && selected}<div class="stack">
-          <h1>{t("accounts")}</h1>
+          <PageTitle icon="accounts" title={t("accounts")}/>
           {#if !selected.active}<p>{t("domainAccountsDisabled")}</p>{/if}
           {#if accounts.length}<ul class="account-list">
               {#each accounts as a, i (a.id)}<AccountRow refresh={()=>loadAccounts(selected!)} bind:account={accounts[i]} {t} {busy} {act}

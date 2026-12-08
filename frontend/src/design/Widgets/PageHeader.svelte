@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageTitle from "./PageTitle.svelte";
   import type { Snippet } from "svelte";
   let {
     title,
@@ -19,7 +20,7 @@
 <!-- 기능 화면 머리말: 왼쪽에 제목과 한 줄 설명, 오른쪽에 화면 동작. 모든 기능 화면이 같은 틀을 쓴다. -->
 <header class="PageHeader" class:quiet={!compactDescription}>
   <div class="heading">
-    <h1>{title}</h1>
+    <PageTitle title={title}/>
     {#if description}<p>{description}</p>{/if}
   </div>
   {#if actions}<div class="actions">{@render actions()}</div>{/if}
@@ -37,13 +38,6 @@
     display: grid;
     gap: var(--space-xs);
     min-width: 0;
-  }
-  h1 {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--text-display-size);
-    line-height: var(--text-display-line);
-    font-weight: var(--text-display-weight);
   }
   p {
     margin: 0;
@@ -66,9 +60,6 @@
     }
     .heading {
       display: contents;
-    }
-    h1 {
-      grid-area: 1 / 1;
     }
     .actions {
       grid-area: 1 / 2;

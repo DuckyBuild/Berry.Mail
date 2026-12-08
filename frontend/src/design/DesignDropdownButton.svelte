@@ -1,10 +1,12 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import type {Snippet} from "svelte";
   import DesignButton from "./DesignButton.svelte";
   import DesignMenu from "./DesignMenu.svelte";
   import Icon, {type IconName} from "./DesignIcon.svelte";
   let {
     options,
+    optionIcon,
     compactIcon,
     displayValue,
     selected,
@@ -14,6 +16,7 @@
     size = "medium",
     variant = "field",
   }: {
+    optionIcon?: Snippet<[{value:string;name:string}]>;
     options: { value: string; name: string }[];
     compactIcon?: IconName;
     displayValue?: string;
@@ -52,11 +55,14 @@
     onclick={() => (open = !open)}
   >
     {#if compactIcon}<span class="mobile-icon"><Icon name={compactIcon}/></span>{/if}
-    <span class="value">{displayValue ?? options.find((o) => o.value === selected)?.name}</span>
+    {@const activeOption = options.find(o=>o.value===selected)}
+    {#if activeOption}{@render optionIcon?.(activeOption)}{/if}
+    <span class="value">{displayValue ?? activeOption?.name}</span>
     <span class="chevron" class:open><Icon name="chevronDown" /></span>
   </DesignButton>
   {#if open}<DesignMenu
       {options}
+      {optionIcon}
       {selected}
       {size}
       {label}

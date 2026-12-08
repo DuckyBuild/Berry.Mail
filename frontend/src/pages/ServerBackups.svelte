@@ -115,7 +115,7 @@
   }
 </script>
 
-<Card title={t("serverBackup")} subtitle={t("eyebrowBackup")}>
+<Card icon="backups" title={t("serverBackup")} subtitle={t("eyebrowBackup")}>
   {#if activity}
     <p class:error={activity.state === "failed" || activity.state === "schedule_unavailable"}>{t("dailyBackupState_" + activity.state)}
       {#if "retry_at" in activity}

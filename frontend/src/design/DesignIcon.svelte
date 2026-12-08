@@ -36,6 +36,7 @@
     reply: "M10 5l-7 6 7 6M3 11h10c5 0 8 3 8 8",
     trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7",
     send: "M22 2L11 13M22 2l-7 20-4-9-9-4z",
+    connections: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
     monitor: "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 21h8M12 17v4",
   } as const;
   export type IconName = keyof typeof paths;

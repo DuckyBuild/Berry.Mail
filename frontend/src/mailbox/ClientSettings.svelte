@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { formatUnit } from "../services/format";
   import { clientEndpoint } from "./clientEndpoint";
   import { api } from "../services/api";
@@ -71,7 +72,7 @@
 </script>
 
 <section>
-  <h1>{t("clientSettings")}</h1>
+  <PageTitle title={t("clientSettings")}/>
   <p>{t("username")} · <code>{settings.email}</code></p>
   <p>{authHelp}</p>
   {#each services as service}

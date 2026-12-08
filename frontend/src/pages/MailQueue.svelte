@@ -55,9 +55,9 @@
   import Button from "../design/DesignButton.svelte";
   import Badge from "../design/DesignBadge.svelte";
   import Card from "../design/DesignCard.svelte";
-  import Dropdown from "../design/DesignDropdownButton.svelte";
+  import DomainDropdown from "../domains/DomainDropdown.svelte";
   import type { IconName } from "../design/DesignIcon.svelte";
-  import PageHeader from "../design/Widgets/PageHeader.svelte";
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import SegmentTabs from "../design/Widgets/SegmentTabs.svelte";
   import BottomSheet from "../design/Widgets/BottomSheet.svelte";
   import { onMount, untrack } from "svelte";
@@ -94,26 +94,37 @@
   const icons: Record<Entry["state"], IconName> = {pending:"clock", sending:"send", delivered:"check", failed:"close", cancelled:"check"};
   const PAGE_SIZE = 25;
   onMount(() => {
+    void loadPolicy();
     // 도메인 필터의 선택지. 읽지 못해도 목록은 그대로 쓴다.
     api<{ items: { id: number; name: string }[] }>("domains?limit=200").then((result) => (domains = result.items), () => {});
   });
   type Policy = {initial_minutes:number; maximum_minutes:number; lifetime_days:number};
-  let editing = $state(false), initialDelay = $state(""), maxDelay = $state(""), lifetime = $state("");
+  let savedPolicy=$state<Policy|null>(null), policyError=$state("");
+  let initialDelay = $state(""), maxDelay = $state(""), lifetime = $state("");
   let validPolicy = $derived([initialDelay, maxDelay, lifetime].every(v => /^\d+$/.test(v))
     && +lifetime >= 1 && +lifetime <= 30 && +initialDelay >= 1
     && +initialDelay <= +maxDelay && +maxDelay <= +lifetime * 1440);
-  async function editPolicy() {
-    const policy = await api<Policy>("queue/policy");
+  async function loadPolicy() {
+    policyError="";
+    try {
+      savedPolicy=await api<Policy>("queue/policy");
+      resetPolicy(savedPolicy);
+    } catch (error) {
+      policyError=error instanceof ApiError ? error.code : "network";
+    }
+  }
+  function resetPolicy(policy:Policy) {
     initialDelay = String(policy.initial_minutes);
     maxDelay = String(policy.maximum_minutes);
     lifetime = String(policy.lifetime_days);
     notice = "";
-    editing = true;
+
   }
   async function savePolicy() {
     if (!validPolicy) return;
-    await api("queue/policy", "PUT", {initial_minutes:+initialDelay, maximum_minutes:+maxDelay, lifetime_days:+lifetime});
-    editing = false;
+    const policy={initial_minutes:+initialDelay, maximum_minutes:+maxDelay, lifetime_days:+lifetime};
+    await api("queue/policy", "PUT", policy);
+    savedPolicy=policy;
     notice = "queuePolicySaved";
   }
   async function navigate(history: number[], state = stateFilter, recipient = recipientFilter, domain = domainFilter) {
@@ -124,6 +135,25 @@
     cursors = history;
     page = result;
     notice = "";
+  }
+  const retryable = $derived(page.items.filter(entry => entry.state === "pending" || entry.state === "failed"));
+  async function retryPage() {
+    const entries = retryable;
+    if (!entries.length || !window.confirm(t("queueConfirmPageRetry").replace("{count}", count(entries.length)))) return;
+    let scheduled = 0;
+    try {
+      for (const entry of entries) {
+        try {
+          await api("queue/" + entry.id + "/retry", "POST");
+          scheduled++;
+        } catch (error) {
+          if (!(error instanceof ApiError && error.status === 404)) throw error;
+        }
+      }
+    } finally {
+      await navigate(cursors);
+      notice = scheduled ? "queueRetried" : "queueChanged";
+    }
   }
   async function change(entry: Entry, action: "retry" | "cancel") {
     if (
@@ -191,14 +221,11 @@
 {/snippet}
 
 <div class="page">
-  <PageHeader title={t("mailQueue")} description={t("queueDescription")} compactDescription={false}>
-    {#snippet actions()}
-      <Button variant="secondary" icon="rules" iconOnCompact disabled={busy} expanded={editing} onclick={() => editing ? editing = false : act(editPolicy)}>{t("queuePolicy")}</Button>
-      <Button variant="secondary" icon="refresh" label={t("refreshMail")} iconOnCompact disabled={busy} onclick={() => act(() => navigate(cursors))} />
-    {/snippet}
-  </PageHeader>
-  {#if editing}
-    <Card title={t("queuePolicy")}>
+  <PageTitle icon="queue" title={t("mailQueue")}/>
+  <Card icon="rules" title={t("queuePolicy")}>
+    {#if policyError}
+      <p role="alert">{t(policyError)}</p><Button variant="secondary" onclick={loadPolicy}>{t("retry")}</Button>
+    {:else if savedPolicy}
       <form class="policy" onsubmit={(e) => { e.preventDefault(); void act(savePolicy); }}>
         <div class="fields">
           <Field label={t("queueInitial")} inputmode="numeric" bind:value={initialDelay} disabled={busy} />
@@ -207,21 +234,24 @@
         </div>
         {#if !validPolicy}<p class="note">{t("queuePolicyRange")}</p>{/if}
         <div class="actions"><Button type="submit" disabled={busy || !validPolicy}>{t("queueSavePolicy")}</Button>
-          <Button variant="plain" disabled={busy} onclick={() => editing = false}>{t("cancelEdit")}</Button></div>
+          <Button variant="plain" disabled={busy} onclick={() => savedPolicy && resetPolicy(savedPolicy)}>{t("cancelEdit")}</Button></div>
       </form>
-    </Card>
-  {/if}
+    {:else}<p role="status">{t("loading")}</p>{/if}
+  </Card>
   {#if notice}<div role="status">{t(notice)}</div>{/if}
   <Card flush plainOnCompact>
     <div class="filters">
-      <SegmentTabs label={t("queueStateFilter")} items={stateOptions} selected={stateFilter} disabled={busy}
+      <div class="state-row">
+        <SegmentTabs label={t("queueStateFilter")} items={stateOptions} selected={stateFilter} disabled={busy}
         change={state => act(() => navigate([0], state))} />
+        <Button variant="secondary" icon="refresh" disabled={busy || !retryable.length} onclick={() => act(retryPage)}>{t("queuePageRetry")}</Button>
+      </div>
       <form class="search" role="search" onsubmit={(e) => { e.preventDefault(); void act(() => navigate([0], stateFilter, recipientInput.trim())); }}>
         <Field label={t("queueRecipientFilter")} hideLabel leadingIcon="search" type="search"
           placeholder={t("queueSearchPlaceholder")} required={false} bind:value={recipientInput} disabled={busy} />
       </form>
       <span class="domain">
-        <Dropdown size="large" label={t("queueDomainFilter")} options={domainOptions} selected={domainFilter} disabled={busy}
+        <DomainDropdown size="large" label={t("queueDomainFilter")} options={domainOptions} selected={domainFilter} disabled={busy}
           change={(domain) => act(() => navigate([0], stateFilter, recipientFilter, domain))} />
       </span>
     </div>
@@ -250,6 +280,7 @@
     {#snippet footer()}
       <span>{page.items.length ? range : ""}</span>
       <span class="pager">
+        <Button variant="secondary" size="small" icon="refresh" label={t("refreshMail")} disabled={busy} onclick={() => act(() => navigate(cursors))}/>
         <Button variant="secondary" size="small" disabled={busy || cursors.length <= 1}
           onclick={() => act(() => navigate(cursors.slice(0, -1)))}>{t("queuePreviousShort")}</Button>
         <Button variant="secondary" size="small" disabled={busy || page.next === null}
@@ -311,6 +342,7 @@
     padding: var(--space-lg) var(--space-xl);
     border-bottom: var(--size-border) solid var(--color-divider);
   }
+  .state-row { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-sm);width:100%; }
   .search {
     flex: 1 1 calc(var(--space-xxxl) * 5);
     min-width: 0;

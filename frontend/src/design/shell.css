@@ -133,10 +133,12 @@ main.single article.wide {
 .subtitle {
   margin: var(--space-xs) 0 0;
 }
-main.empty-domains { align-content: stretch; }
-.empty-domains article { display: flex; flex-direction: column; }
-.empty-domains article > .stack { flex: 1; grid-template-rows: auto 1fr; }
-.empty-domain-message { place-self: center; margin: 0; text-align: center; }
+main.domains-page { align-content: stretch; }
+.domains-page article { display: flex; flex-direction: column; }
+.domains-page article > .stack { flex: 1; display: flex; flex-direction: column; }
+.domains-page .domains-empty { justify-content: center; }
+.domain-register { display: flex; justify-content: center; }
+.empty-domain-message { margin: 0; text-align: center; }
 .domain-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-xxxl) * 6)), 1fr));

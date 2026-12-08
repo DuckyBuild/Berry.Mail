@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+  import PageTitle from "../design/Widgets/PageTitle.svelte";
   import { untrack } from "svelte";
   import type { Domain } from "../services/domain-directory";
   import Button from "../design/DesignButton.svelte";
@@ -69,7 +70,7 @@
 </script>
 
 <div class="stack">
-  <h1>{t("domainAdmins")}</h1>
+  <PageTitle icon="admins" title={t("domainAdmins")}/>
   <strong>{domain.name}</strong>
   <form
     onsubmit={(e) => {
