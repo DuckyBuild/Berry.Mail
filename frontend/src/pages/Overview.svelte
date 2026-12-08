@@ -137,9 +137,10 @@
         <dl class="facts">
           <div class="row"><dt>{t("overviewVersion")}</dt><dd>{snapshot.runtime.version}</dd></div>
           <div class="row"><dt>{t("overviewUptime")}</dt><dd>{uptime(snapshot.runtime.uptime_seconds)}</dd></div>
-          <div class="row"><dt>{t("overviewDashboardTls")}</dt><dd>{#if snapshot.dashboard_tls}
+          <div class="row tls"><dt>{t("overviewDashboardTls")}</dt><dd>{#if snapshot.dashboard_tls}
+            {@const expiry = new Date(snapshot.dashboard_tls.expires_at * 1000)}
             <Badge tone={tlsTones[snapshot.dashboard_tls.status]}>{t("tlsValidity_" + snapshot.dashboard_tls.status)}</Badge>
-            <span>{new Date(snapshot.dashboard_tls.expires_at * 1000).toLocaleString(lang)}</span>
+            <time datetime={expiry.toISOString()} title={expiry.toLocaleString(lang)}>{expiry.toLocaleString(lang, {dateStyle:"short", timeStyle:"short"})}</time>
           {:else}{t("overviewUnknown")}{/if}</dd></div>
           <div class="row"><dt>{t("acmeMode")}</dt><dd>
             {t(snapshot.acme ? (snapshot.acme.staging ? "acmeStaging" : "acmeProduction") : "acmeOff")}
@@ -301,6 +302,10 @@
     flex-wrap: nowrap;
     white-space: nowrap;
   }
+  .facts .tls, .facts .tls dd { flex-wrap: nowrap; align-items: center; white-space: nowrap; }
+  .facts .tls { min-width: 0; overflow-x: auto; }
+  .facts .tls dt { flex: 1 0 auto; }
+  .facts .tls dd { flex: none; max-width: none; }
   .facts .cpu { flex-wrap: nowrap; align-items: center; }
   .metered :global(.DesignMeter) {
     inline-size: calc(var(--space-xxxl) * 2);

@@ -1957,7 +1957,7 @@ dependencies = [
 
 [[package]]
 name = "mailserver"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "age",
  "chrono",
@@ -2577,7 +2577,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-auth"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "argon2",
  "data-encoding",
@@ -2591,7 +2591,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "email_address",
  "encodify",
@@ -2610,7 +2610,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-dns"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "hickory-resolver 0.25.2",
  "mailrs-spf",
@@ -2623,7 +2623,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-imap"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2645,7 +2645,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-markdown"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ammonia",
  "html5ever",
@@ -2656,7 +2656,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-net"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "rmail-core",
  "rustls",
@@ -2665,7 +2665,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-queue"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "hickory-resolver 0.25.2",
  "mail-auth",
@@ -2687,7 +2687,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-smtp"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "base64 0.22.1",
  "httpdate",
@@ -2707,7 +2707,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-storage"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -2728,7 +2728,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-system"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libc",
  "rustix",
@@ -2737,7 +2737,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-tls"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "hex",
  "rcgen",
@@ -2751,7 +2751,7 @@ dependencies = [
 
 [[package]]
 name = "rmail-web"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "axum",
  "axum-server",
