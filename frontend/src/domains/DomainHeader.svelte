@@ -2,23 +2,25 @@
   import Button from "../design/DesignButton.svelte";
   import DomainFavicon from "./DomainFavicon.svelte";
   import type { Domain } from "../services/domain-directory";
-  let { domain, hostname, t, disabled = false, openWizard }: {
+  let { domain, hostname, t, disabled = false, back, openWizard }: {
     domain: Domain;
     hostname: string | null;
     t: (key: string) => string;
     disabled?: boolean;
+    back: () => void;
     openWizard?: () => void;
   } = $props();
 </script>
 
 <div class="DomainHeader">
   <div class="hero">
+    <Button icon="chevronLeft" variant="plain" size="small" label={t("domainList")} {disabled} onclick={back}/>
     <span class="mark"><DomainFavicon name={domain.name} domainId={domain.id} large /></span>
     <span class="title">
       <strong>{domain.name}</strong>
       <span class:missing={!hostname}>{hostname ?? t("clientHostMissing")}</span>
     </span>
-    {#if openWizard}<Button icon="wand" variant="secondary" size="small" label={t("wizardResume")} {disabled} onclick={openWizard}/>{/if}
+    {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard}/>{/if}
   </div>
 </div>
 

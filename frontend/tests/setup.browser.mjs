@@ -132,8 +132,7 @@ async function run() {
     await button.click();
   }
   async function domainList() {
-    assert.equal(await page.getByRole("button", {name:"Domain list", exact:true}).count(), 0);
-    await menu("Domains");
+    await page.getByRole("button", {name:"Domain list", exact:true}).click();
     await heading("Domains");
   }
   async function openDomain(name) {
@@ -175,8 +174,20 @@ async function run() {
         for (const width of [390, 1200]) {
           await page.setViewportSize({width, height:844});
           const box = await message.boundingBox();
-          assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1);
-          assert.ok(Math.abs(box.y + box.height / 2 - 422) < 1);
+          assert.deepEqual(box, {x:0, y:0, width, height:844});
+          assert.equal(await page.locator(".shell").isVisible(), true);
+          assert.equal(await page.locator(".shell").evaluate(shell => shell.inert), true);
+          assert.ok(await message.evaluate(el => {
+            const ctx = document.createElement("canvas").getContext("2d");
+            ctx.fillStyle = getComputedStyle(el).backgroundColor;
+            ctx.fillRect(0,0,1,1);
+            const alpha = ctx.getImageData(0,0,1,1).data[3];
+            return alpha > 0 && alpha < 255;
+          }));
+          const berry = await message.locator("svg").boundingBox();
+          const track = await message.locator(".track").boundingBox();
+          assert.ok(Math.abs(berry.x + berry.width / 2 - width / 2) < 1);
+          assert.ok(Math.abs((berry.y + track.y + track.height) / 2 - 422) < 1);
         }
         for (const weight of [400,700]) {
           assert.ok(await page.evaluate(async w => (await document.fonts.load(w + ' 16px D2Coding', '불러오는 중')).length > 0, weight));
@@ -258,16 +269,14 @@ async function run() {
   }
   await click("Create administrator");
   await heading("Dashboard");
-  await page.getByRole("heading", {name:"Dashboard", exact:true}).locator("svg").waitFor();
+  assert.equal(await page.locator("header.top h1").count(),0);
   await page.getByRole("heading", {name:"Mail server", exact:true}).locator("svg").waitFor();
   await menu("MailBox");
   await heading("MailBox");
   const originalViewport = page.viewportSize();
   for (const width of [390, 1200]) {
     await page.setViewportSize({width, height:844});
-    const title=page.locator("header.top h1");
-    assert.equal(await title.innerText(),"MailBox");
-    assert.ok(await title.evaluate(el=>el.getBoundingClientRect().left>=el.parentElement.querySelector(".name").getBoundingClientRect().right));
+    assert.equal(await page.locator("header.top h1").count(),0);
     const bounds = await page.locator("article").evaluate(article => {
       const nav = article.querySelector(".mail-layout nav");
       if (getComputedStyle(nav).borderInlineEndWidth === "0px") throw Error("Missing mailbox divider");

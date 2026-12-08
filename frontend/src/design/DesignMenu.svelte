@@ -132,7 +132,7 @@
     align-items: center;
     gap: var(--item-gap);
     min-height: var(--item-height);
-    justify-content: space-between;
+    justify-content: flex-start;
     padding: 0 var(--item-padding-x);
     border: 0;
     border-radius: calc(var(--menu-radius) - var(--menu-padding));
@@ -160,6 +160,8 @@
     color: var(--color-success);
   }
   .text {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }

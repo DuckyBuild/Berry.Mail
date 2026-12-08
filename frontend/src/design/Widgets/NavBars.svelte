@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
-  import HeadingLabel from "./HeadingLabel.svelte";
   import { type IconName } from "../DesignIcon.svelte";
   import NavList from "../DesignNavList.svelte";
   import StampMark from "./StampMark.svelte";
@@ -9,7 +8,6 @@
   type Item = { id: string; text: string; icon?: IconName };
   let {
     brand,
-    pageTitle,
     items,
     current,
     label,
@@ -23,7 +21,6 @@
     select,
   }: {
     brand: string;
-    pageTitle: string;
     items: Item[];
     current: string | null;
     label: string;
@@ -77,7 +74,6 @@
   <header class="top">
     <StampMark />
     <span class="name">{brand}</span>
-    {#if pageTitle}<h1 title={pageTitle}><HeadingLabel text={pageTitle} icon={entries.find(item => item.id === current)?.icon ?? "overview"}/></h1>{/if}
   </header>
   <TabBar
     items={tabItems}
@@ -118,14 +114,6 @@
   .name {
     min-width: 0;
     font-family: var(--font-family-mono);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .top h1 {
-    margin: 0 0 0 auto;
-    min-width: 0;
-    font: inherit;
-    text-align: end;
     overflow: hidden;
     text-overflow: ellipsis;
   }

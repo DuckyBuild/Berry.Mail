@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import stamp from "./assets/blueberry-stamp.png";
   let { label }: { label: string } = $props();
+  let overlay: HTMLDivElement;
+  onMount(() => overlay.showPopover?.());
   const clip = $props.id();
 </script>
 
-<div class="loader" role="progressbar" aria-label={label}>
+<div class="loader" popover="manual" bind:this={overlay} role="progressbar" aria-label={label}>
   <svg viewBox="24 29 156 183" aria-hidden="true">
     <defs>
       <clipPath id={clip}>
@@ -19,14 +22,18 @@
 <style>
   .loader {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: auto;
+    height: auto;
+    background: color-mix(in srgb, var(--color-background) 55%, transparent);
     z-index: 10;
     display: grid;
+    place-content: center;
     justify-items: center;
     gap: var(--space-sm);
-    pointer-events: none;
   }
   svg { width: var(--space-xxxl); }
   .track { width: var(--space-xxxl); height: var(--space-xs); overflow: hidden;

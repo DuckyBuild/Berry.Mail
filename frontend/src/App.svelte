@@ -508,6 +508,7 @@
   });
   const domainHeader = $derived(!!roles && !setupSteps && !!selected && domainTab !== null);
   // 로그인한 뒤의 모든 기능 화면은 같은 너비를 써서 화면을 옮겨도 제목 자리가 움직이지 않는다.
+  const loadingScreen = $derived(screen === "loading" || busy || $pendingRequests > 0);
   const wide = $derived(!!roles && !setupSteps);
   // 넓은 배치로 짠 화면만 내용이 그 너비를 다 쓴다. 나머지 화면은 같은 자리에서 좁은 폭으로 놓인다.
   const full = $derived(domainHeader || ["mailbox", "overview", "domains", "queue", "audit", "security", "serverRules", "senderRules"].includes(screen));
@@ -534,15 +535,15 @@
     change={(v) => act(() => language(v))}
   />
 {/snippet}
-{#if screen === "loading" || busy || $pendingRequests > 0}<LoadingBar label={t("loading")}/>{/if}
-<div class="shell" class:bare={!roles}>
+{#if loadingScreen}<LoadingBar label={t("loading")}/>{/if}
+<div class="shell" class:bare={!roles} inert={loadingScreen}>
   <div class="panel">
     {#if !roles}<div class="toolbar">{@render settingsMenu()}</div>{/if}
     <div class="scroll" bind:this={scroller}>
   {#if roles}
+    {#if currentTitle || screen==="domainDetail"}<h1 class="sr-only">{screen==="domainDetail"?selected?.name:currentTitle}</h1>{/if}
     <NavBars
       brand={t("product")}
-      pageTitle={screen==="domainDetail"?selected?.name??"":currentTitle}
       items={navItems}
       current={railCurrent}
       label={t("mainMenu")}
@@ -572,7 +573,7 @@
         </ol>{/if}
     </aside>{/if}
     <article aria-busy={busy} class:wide class:full>
-      {#if domainHeader && selected && domainTab}<DomainHeader domain={selected} hostname={selectedSummary?.mail_hostname ?? null}
+      {#if domainHeader && selected && domainTab}<DomainHeader domain={selected} back={()=>act(()=>loadDomains())} hostname={selectedSummary?.mail_hostname ?? null}
           openWizard={screen === "domainDetail" && roles?.server_admin && selectedSummary ? ()=>wizard={domain:selectedSummary} : undefined}
           {t} disabled={busy}/>{/if}
       {#snippet credentialForm()}
