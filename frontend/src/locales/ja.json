@@ -98,6 +98,7 @@
   "mailboxAllDomains": "すべてのドメイン",
   "mailbox": "メールボックス",
   "folderInbox": "受信トレイ",
+  "folderOutbox": "送信トレイ",
   "folderSent": "送信済み",
   "folderDrafts": "下書き",
   "folderArchive": "アーカイブ",

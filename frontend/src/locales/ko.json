@@ -98,6 +98,7 @@
   "mailboxAllDomains": "전체 도메인",
   "mailbox": "메일함",
   "folderInbox": "받은편지함",
+  "folderOutbox": "보낼편지함",
   "folderSent": "보낸편지함",
   "folderDrafts": "임시보관함",
   "folderArchive": "보관함",

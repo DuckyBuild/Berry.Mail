@@ -132,7 +132,8 @@ async function run() {
     await button.click();
   }
   async function domainList() {
-    await click("Domain list");
+    assert.equal(await page.getByRole("button", {name:"Domain list", exact:true}).count(), 0);
+    await menu("Domains");
     await heading("Domains");
   }
   async function openDomain(name) {
@@ -163,7 +164,25 @@ async function run() {
     await page.goto(remoteUrl + "/dashboard");
     await page.getByLabel("One-time setup token").fill(token);
   } else {
-    await page.goto(localUrl);
+    if (process.argv.includes("--audit-pages")) {
+      let release;
+      const gate = new Promise(resolve => { release = resolve; });
+      await page.route("**/api/setup", async route => { await gate; await route.continue(); }, {times:1});
+      await page.goto(localUrl);
+      try {
+        const message = page.locator(".loading-message.viewport");
+        await message.waitFor();
+        for (const width of [390, 1200]) {
+          await page.setViewportSize({width, height:844});
+          const box = await message.boundingBox();
+          assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1);
+          assert.ok(Math.abs(box.y + box.height / 2 - 422) < 1);
+        }
+        for (const weight of [400,700]) {
+          assert.ok(await page.evaluate(async w => (await document.fonts.load(w + ' 16px D2Coding', '불러오는 중')).length > 0, weight));
+        }
+      } finally { release(); }
+    } else await page.goto(localUrl);
   }
   await heading("Create administrator");
   assert.equal(new URL(page.url()).hash, "");
@@ -261,6 +280,19 @@ async function run() {
         right(layout.querySelector("section"))];
     });
     assert.ok(Math.max(...bounds) - Math.min(...bounds) < 2);
+    const layout = page.locator(".mail-layout");
+    const baseHeight = (await layout.boundingBox()).height;
+    assert.ok(baseHeight >= 10 * 44);
+    for (const folder of ["Outbox", "Sent", "Spam", "Trash", "Inbox"]) {
+      await click(folder);
+      const region = page.getByRole("region", {name:folder,exact:true});
+      const empty = region.getByText("This folder is empty.");
+      await empty.waitFor();
+      const list = await region.boundingBox(), label = await empty.boundingBox();
+      assert.ok(Math.abs(label.x + label.width/2 - list.x - list.width/2) < 1);
+      assert.ok(Math.abs(label.y + label.height/2 - list.y - list.height/2) < 1);
+      assert.equal((await layout.boundingBox()).height, baseHeight);
+    }
   }
   await page.setViewportSize(originalViewport);
   await page.getByRole("region",{name:"Inbox",exact:true}).waitFor();
@@ -298,9 +330,29 @@ async function run() {
       assert.ok(layout.offset>0 && Math.abs(layout.headerShift-layout.offset)<1 && layout.visibleBottom<=0);
       assert.equal(layout.barShift,0);
     }
+    const graph = page.locator(".TrafficChart .area").first();
+    for (const width of [390, 1200]) {
+      await page.setViewportSize({width, height: 844});
+      for (const column of [graph.locator(".column").first(), graph.locator(".column").last()]) {
+        await column.hover({position: {x: 2, y: 145}});
+        const tip = graph.locator(".tip");
+        await tip.waitFor();
+        const box = await graph.boundingBox(), popup = await tip.boundingBox();
+        assert.ok(popup.x >= box.x - 1 && popup.x + popup.width <= box.x + box.width + 1);
+        assert.ok(Math.abs(popup.y + popup.height - (box.y + 145)) <= 16);
+      }
+    }
     await page.locator("dt").filter({hasText:/^CPU$/}).waitFor();
     assert.equal(await page.locator(".overview").getByRole("button",{name:"Refresh",exact:true}).count(),0);
     const updated=page.locator(".overview > .updated:last-child");
+    for (const width of [390, 1200]) {
+      await page.setViewportSize({width, height:844});
+      const offset = await updated.evaluate(row => {
+        const bounds = row.closest(".overview").getBoundingClientRect();
+        return (row.firstElementChild.getBoundingClientRect().left + row.lastElementChild.getBoundingClientRect().right - bounds.left - bounds.right) / 2;
+      });
+      assert.ok(Math.abs(offset) < 1);
+    }
     assert.equal((await updated.innerText()).replace(/\s+/g," ").trim(),
       (await updated.locator("time").innerText())+" Updated");
     await page.getByRole("link",{name:"Dashboard",exact:true}).waitFor();

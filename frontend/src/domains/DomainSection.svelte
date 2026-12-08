@@ -22,7 +22,7 @@
 <div id={"domain-" + id}>
   <Card>
     {#await request}
-      <p role="status">{t("loading")}</p>
+      <p role="status" class="loading-message">{t("loading")}</p>
     {:then data}
       {#if data !== undefined}{@render children(data, refresh)}{/if}
     {:catch error}

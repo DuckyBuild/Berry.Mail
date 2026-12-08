@@ -577,8 +577,7 @@
     <article aria-busy={busy} class:wide class:full>
       {#if domainHeader && selected && domainTab}<DomainHeader domain={selected} hostname={selectedSummary?.mail_hostname ?? null}
           openWizard={screen === "domainDetail" && roles?.server_admin && selectedSummary ? ()=>wizard={domain:selectedSummary} : undefined}
-          {t} disabled={busy}
-          back={() => act(() => loadDomains())}/>{/if}
+          {t} disabled={busy}/>{/if}
       {#snippet credentialForm()}
       <form
         onsubmit={(e) => {
@@ -660,7 +659,7 @@
       </form>
       {/snippet}
       {#snippet pageContent()}
-      {#if screen === "loading"}<p role="status">{t("loading")}</p>
+      {#if screen === "loading"}<p role="status" class="loading-message viewport">{t("loading")}</p>
       {:else if screen === "failed"}<PageTitle title={t("product")}/>
         <Button disabled={busy} onclick={() => act(initialize)}>
           {t("retry")}

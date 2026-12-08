@@ -25,8 +25,8 @@
   }
 </script>
 
-<Button variant="secondary" disabled={busy} onclick={() => act(toggle)}>
-  {scope === "domains"
-    ? t(active ? "disableDomain" : "enableDomain")
-    : t(active ? "disableAccount" : "enableAccount")}
-</Button>
+{#if scope === "accounts"}
+  <Button variant="plain" icon={active ? "pause" : "play"} label={t(active ? "disableAccount" : "enableAccount")} disabled={busy} onclick={() => act(toggle)}/>
+{:else}
+  <Button variant="secondary" disabled={busy} onclick={() => act(toggle)}>{t(active ? "disableDomain" : "enableDomain")}</Button>
+{/if}

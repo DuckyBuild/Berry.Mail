@@ -643,7 +643,7 @@
       {:else}<p>{t("selectMail")}</p>{/if}
     </section>
   </div>
-  {#if busy}<p role="status">{t("loading")}</p>{/if}
+  {#if busy}<p role="status" class="loading-message">{t("loading")}</p>{/if}
   {#if error}<p role="alert">
       {t(error)}
       <Button variant="secondary" onclick={() => act(refresh)}

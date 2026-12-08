@@ -43,10 +43,10 @@
   }
 </script>
 
-<Button variant="danger" disabled={busy} onclick={open}>
-  {t(scope === "accounts" ? "removeMailAccount" : "removeMailDomain")}
-</Button>
-{#if scope === "domains"}
+{#if scope === "accounts"}
+  <Button variant="plain" destructive icon="trash" label={t("removeMailAccount")} disabled={busy} onclick={open}/>
+{:else}
+  <Button variant="danger" disabled={busy} onclick={open}>{t("removeMailDomain")}</Button>
   <dialog bind:this={dialog} aria-labelledby={titleId}>
     <form onsubmit={event=>{event.preventDefault();confirmDomain();}}>
       <header><h2 id={titleId}>{t("removeMailDomain")}</h2>

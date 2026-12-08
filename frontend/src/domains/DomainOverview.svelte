@@ -26,13 +26,17 @@
     {#snippet actions()}
       {#if !domain.active}<Badge tone="danger">{t("inactive")}</Badge>{/if}
     {/snippet}
-    <div class="facts">
-      <div class:missing={!domain.mail_hostname}>{#if domain.mail_hostname}{t("dnsHost")} · {domain.mail_hostname}{:else}{t("clientHostMissing")}{/if}</div>
-      <div class:missing={domain.ownership_verified_at === null}>{t("dnsOwnership")} · {#if domain.ownership_verified_at !== null}{t("dnsLastOwnership")} · {new Date(domain.ownership_verified_at * 1000).toLocaleString(lang)}{:else}{t("ownershipUnverified")}{/if}</div>
-      <div>{t("accounts")} · {domain.account_count.toLocaleString(lang)}</div>
-      <div>{t("overviewMailbox")} · {formatBytes(domain.used, lang)}</div>
-      <div>{t("limitsToday")} · {domain.sent_today.toLocaleString(lang)}</div>
-    </div>
+    <table class="facts" aria-label={t("domainStatus")}>
+      <tbody>
+        <tr><th scope="row">{t("dnsHost")}</th><td class:missing={!domain.mail_hostname}>{domain.mail_hostname || t("clientHostMissing")}</td></tr>
+        <tr><th scope="row">{t("dnsOwnership")}</th><td class:missing={domain.ownership_verified_at === null}>
+          {#if domain.ownership_verified_at !== null}{t("dnsLastOwnership")} · {new Date(domain.ownership_verified_at * 1000).toLocaleString(lang)}{:else}{t("ownershipUnverified")}{/if}
+        </td></tr>
+        <tr><th scope="row">{t("accounts")}</th><td>{domain.account_count.toLocaleString(lang)}</td></tr>
+        <tr><th scope="row">{t("overviewMailbox")}</th><td>{formatBytes(domain.used, lang)}</td></tr>
+        <tr><th scope="row">{t("limitsToday")}</th><td>{domain.sent_today.toLocaleString(lang)}</td></tr>
+      </tbody>
+    </table>
   </Card>
   {@render children()}
   {#if serverAdmin}<div class="danger">
@@ -48,17 +52,30 @@
     min-width: 0;
   }
   .facts {
-    display: grid;
-    gap: var(--space-xs);
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
     font-size: var(--text-body-size);
     line-height: var(--text-body-line);
+  }
+  .facts th, .facts td {
+    padding-block: var(--space-md);
+    overflow-wrap: anywhere;
+  }
+  .facts th {
+    padding-inline-end: var(--space-md);
+    text-align: start;
+    font-weight: inherit;
     color: var(--color-text-secondary);
   }
-  .missing::before {
-    content: "! ";
-    color: var(--color-warning);
-    font-weight: var(--text-body-bold-weight);
+  .facts td {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
   }
+  .facts tr + tr { border-top: var(--size-border) solid var(--color-divider); }
+  .facts tr:first-child > * { padding-top: 0; }
+  .facts tr:last-child > * { padding-bottom: 0; }
+  .missing { color: var(--color-warning); }
   .danger {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

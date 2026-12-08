@@ -151,7 +151,7 @@
   {/if}
   {#if savingBackup}<p role="status">{t("creatingServerBackup")}</p>{/if}
   {#if backupPath}<p role="status">{t("backupSaved")} <code>{backupPath}</code></p>{/if}
-  {#if listing}<p role="status">{t("loading")}</p>{/if}
+  {#if listing}<p role="status" class="loading-message">{t("loading")}</p>{/if}
   {#if backups}
     {#if backups.items.length}
       <ul class="backups">{#each backups.items as name}

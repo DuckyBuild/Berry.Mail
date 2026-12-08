@@ -2059,11 +2059,18 @@ fn queue_conditions(
     args: &mut Vec<rusqlite::types::Value>,
 ) -> String {
     let mut sql = String::new();
+    if with_state && filter.state.as_deref() == Some("active") {
+        sql.push_str(" AND state IN ('pending','sending')");
+    }
     let mut add = |condition: &str, value: &str| {
         args.push(value.to_owned().into());
         sql.push_str(&condition.replace('?', &format!("?{}", args.len())));
     };
-    if let Some(state) = filter.state.as_deref().filter(|_| with_state) {
+    if let Some(state) = filter
+        .state
+        .as_deref()
+        .filter(|state| with_state && *state != "active")
+    {
         add(" AND state=?", state);
     }
     if let Some(recipient) = &filter.recipient {

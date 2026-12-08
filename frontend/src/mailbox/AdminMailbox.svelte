@@ -10,9 +10,10 @@
   import Button from "../design/DesignButton.svelte";
   let {t,lang}:{t:(key:string)=>string;lang:string}=$props();
   const folders = [
-    {id:"Inbox",icon:"mailbox"}, {id:"Sent",icon:"send"},
+    {id:"Inbox",icon:"mailbox"}, {id:"Outbox",icon:"clock"}, {id:"Sent",icon:"send"},
     {id:"Spam",icon:"security"}, {id:"Trash",icon:"trash"}
   ] as const;
+  import Outbox from "./Outbox.svelte";
   import AdminComposer from "./AdminComposer.svelte";
   let reply=$state<{from:string;to:string;subject:string;quote:string}|null>(null);
   let composer=$state<ReturnType<typeof AdminComposer>>();
@@ -88,6 +89,7 @@
         } while(after!==null);
         domains=list;domainsLoaded=true;
       }
+      if(folder==="Outbox")return;
       const query=new URLSearchParams({folder,offset:String(offset)});
       if(domain)query.set("domain",domain);
       const page=await api<{items:Entry[];more:boolean;page_size:number}>("admin/mailbox?"+query);
@@ -100,7 +102,7 @@
 <div class="stack">
   <PageTitle title={t("mailbox")}/>
   <Card flush>
-  <div class="mail-layout" class:writing={composing}>
+  <div class="mail-layout" class:writing={composing} style:--page-rows={pageSize}>
   <nav aria-label={t("mailbox")}>
     <DomainDropdown variant="quiet" label={t("domains")} options={[{value:"",name:t("mailboxAllDomains")},...domains.map(d=>({value:String(d.id),name:d.name}))]} selected={domain} disabled={busy} change={v=>{if(v===domain || !leaveComposer())return;domain=v;offset=0;void load()}}/>
     <NavList kind="button" label={t("mailbox")} current={composing?"compose":folder} disabled={busy}
@@ -127,13 +129,15 @@
     {#if body}
       {#if body.html}<BodyFrame title={t("message")} html={body.html}/>
       {:else}<pre>{body.text || t("mailBodyEmpty")}</pre>{/if}
-    {:else if busy}<p role="status">{t("loading")}</p>
+    {:else if busy}<p role="status" class="loading-message viewport">{t("loading")}</p>
     {:else}
       <p role="alert">{t(readError)}</p><Button onclick={openBody}>{t("retry")}</Button>
     {/if}
-  {:else if busy}<p role="status">{t("loading")}</p>
+  {:else if busy}<p role="status" class="loading-message viewport">{t("loading")}</p>
   {:else if error}<p role="alert">{t(error)}</p><Button onclick={load}>{t("retry")}</Button>
-  {:else if !entries.length}<p>{t("emptyFolder")}</p>
+  {:else if folder==="Outbox"}
+    {#key domain}<Outbox {domain} {lang} {t}/>{/key}
+  {:else if !entries.length}<p class="folder-empty">{t("emptyFolder")}</p>
   {:else}<ul class="messages">
     {#each entries as entry (entry.mailbox+"-"+entry.uid)}
       <li><button class="message-row" onclick={()=>{selectEntry(entry);void openBody()}}>
@@ -154,6 +158,15 @@
   </Card>
 </div>
 <style>
+  .mail-layout {
+    /* Reserve one full page of two-line rows, separators and page controls. */
+    --row-height: max(var(--size-hit-touch), calc(2 * var(--text-body-line) + var(--space-xs) + 2 * var(--space-sm)));
+    min-block-size: calc(var(--page-rows) * (var(--row-height) + var(--size-border)) - var(--size-border) + 3 * var(--space-sm) + var(--button-medium-height));
+  }
+  @media (max-width: 600px) {
+    .mail-layout { --button-medium-height: var(--size-hit-touch); }
+    .mail-layout.writing { align-content: start; }
+  }
   .pagination{justify-content:center}
   .reader-tools,.reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-xs)}
   .reader-actions{margin-inline-start:auto}
@@ -161,6 +174,13 @@
   nav{align-self:stretch;align-content:start;border-inline-end:var(--size-border) solid var(--color-divider);padding-inline-end:var(--space-sm)}
   nav,section{display:grid;gap:var(--space-sm);min-width:0}
   section{overflow-wrap:anywhere}
+  section:has(> :global(.folder-empty)) {
+    align-self: stretch;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  section:has(> :global(.folder-empty)) > :global(*) { grid-area: 1 / 1; align-self: start; }
+  section:has(> :global(.folder-empty)) > :global(.folder-empty) { place-self: center; margin: 0; text-align: center; }
+  section:has(> :global(.folder-empty)) > .pagination { align-self: end; }
   .messages{list-style:none;padding:0;margin:0}
   li+li{border-top:var(--size-border) solid var(--color-divider)}
   .message-row{width:100%;min-height:var(--size-hit-touch);display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-sm) var(--space-xs);border:0;background:transparent;color:var(--color-text);text-align:start;font:inherit;cursor:pointer}

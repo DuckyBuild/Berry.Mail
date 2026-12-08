@@ -98,6 +98,7 @@
   "mailboxAllDomains": "所有網域",
   "mailbox": "信箱",
   "folderInbox": "收件匣",
+  "folderOutbox": "寄件匣",
   "folderSent": "寄件備份",
   "folderDrafts": "草稿匣",
   "folderArchive": "封存",

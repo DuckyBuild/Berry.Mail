@@ -4,13 +4,14 @@
   import { api, ApiError } from "../services/api";
   import type { Account } from "../services/domain-directory";
 
-  let { account, t, busy, act }: {
+  let { account, t, busy, act, editing = $bindable() }: {
     account: Account;
+    editing: boolean;
     t: (key: string) => string;
     busy: boolean;
     act: (fn: () => Promise<void>) => Promise<void>;
   } = $props();
-  let editing = $state(false), saved = $state(false);
+  let saved = $state(false);
   let replacement = $state(""), confirmation = $state("");
 
   function close() {
@@ -36,6 +37,5 @@
     </div>
   </form>
 {:else}
-  <Button variant="secondary" disabled={busy} onclick={() => { saved = false; editing = true; }}>{t("resetAccountPassword")}</Button>
   {#if saved}<p role="status">{t("resetAccountSaved").replace("{address}", () => account.address)}</p>{/if}
 {/if}

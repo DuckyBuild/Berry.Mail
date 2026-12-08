@@ -316,13 +316,20 @@
       >
       {#if inspection}
         <div role="status">{t(kind + "_" + inspection.state)}</div>
-        <code>{inspection.owner}</code>
-        {#each inspection.values as value}<code>{value}</code>{/each}
+        {#each inspection.values.length ? inspection.values : [null] as value}
+          <div class="policy-result">
+            <span class="record-type">TXT</span>
+            <code>{inspection.owner}</code>
+            {#if value !== null}<code class="policy-value">{value}</code>{/if}
+          </div>
+        {/each}
         {#if proposed}
           {@const entry = providerRecord(proposed, provider)}
-          <div>{t("dnsRelative")} <code>{entry.relative_name || t("dnsLeaveEmpty")}</code></div>
-          <div>{t("dnsValue")} <code>{entry.value}</code></div>
-          <div>{t("dnsTtlSeconds")} <code>{plan.ttl_seconds}</code></div>
+          <div class="policy-result">
+            <span>{t("dnsRelative")} <code>{entry.relative_name || t("dnsLeaveEmpty")}</code></span>
+            <span>{t("dnsValue")} <code>{entry.value}</code></span>
+            <span>{t("dnsTtlSeconds")} <code>{plan.ttl_seconds}</code></span>
+          </div>
           <div class="actions">
             <Button variant="plain" onclick={() => copy(entry.fqdn)}
               >{t("dnsCopyFull")}</Button
@@ -507,6 +514,24 @@
     display: grid;
     gap: var(--space-sm);
   }
+  .policy-result {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
+    min-width: 0;
+    overflow-x: auto;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    white-space: nowrap;
+  }
+  .policy-result > * { flex: none; }
+  .record-type {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption-size);
+    font-weight: var(--text-body-bold-weight);
+  }
+  .policy-value { margin-inline-start: auto; }
   h2 {
     margin: 0;
     font-size: var(--text-callout-size);

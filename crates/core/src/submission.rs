@@ -581,7 +581,7 @@ impl<S: Store> MailCore<S> {
         if state.as_deref().is_some_and(|s| {
             !matches!(
                 s,
-                "pending" | "sending" | "delivered" | "failed" | "cancelled"
+                "pending" | "sending" | "delivered" | "failed" | "cancelled" | "active"
             )
         }) {
             return Err(Error::Invalid);

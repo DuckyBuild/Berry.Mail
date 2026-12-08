@@ -16,25 +16,30 @@
     limits: () => void;
     onDisabled?: () => Promise<void>;
   } = $props();
+  let editing = $state(false);
 </script>
 
 <li class="AccountRow">
   <div class="identity">
     <span class="mail-icon"><Icon name="mailbox"/></span>
-    <span class="address">{account.address}</span>
+    <span class="address" title={account.address}>{account.address}</span>
     {#if !account.active}<Badge tone="danger">{t("inactive")}</Badge>{/if}
   </div>
-  <div class="tools">
+  <div class="tools" role="group" aria-label={account.address}>
     <ActivationButton scope="accounts" id={account.id} name={account.address} bind:active={account.active} {t} {busy} {act} {onDisabled}/>
-    <Button disabled={busy} variant="secondary" onclick={limits}>{t("accountLimits")}</Button>
-    {#if account.can_reset_password}<AccountPasswordReset {account} {t} {busy} {act}/>{/if}
+    <Button disabled={busy} variant="plain" icon="limits" label={t("accountLimits")} onclick={limits}/>
+    {#if account.can_reset_password && !editing}<Button variant="plain" icon="admins" label={t("resetAccountPassword")} disabled={busy} onclick={()=>editing=true}/>{/if}
     {#if account.can_reset_password}<DeletionButton scope="accounts" id={account.id} name={account.address} {busy} {act} {t} {refresh}/>{/if}
   </div>
+  {#if account.can_reset_password}<AccountPasswordReset bind:editing {account} {t} {busy} {act}/>{/if}
 </li>
 
 <style>
   .AccountRow {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
     gap: var(--space-md);
     padding: var(--space-lg) 0;
     border-bottom: var(--size-border) solid var(--color-border);
@@ -43,6 +48,8 @@
     border-bottom: 0;
   }
   .identity {
+    min-width: 0;
+
     display: flex;
     align-items: center;
     gap: var(--space-sm);
@@ -59,15 +66,23 @@
   .address {
     min-width: 0;
     font-weight: var(--text-body-bold-weight);
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tools {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-xl) * 5)), 1fr));
-    align-items: start;
-    gap: var(--space-sm);
+    display: flex;
+    min-width: 0;
+    margin-inline-start: auto;
+    align-items: center;
+    background: var(--color-surface);
+    border: var(--size-border) solid var(--color-divider);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xs);
+    gap: 0;
   }
-  .tools :global(form) {
-    grid-column: 1 / -1;
+  .AccountRow > :global(form), .AccountRow > :global(p) { grid-column: 1 / -1; }
+  .tools > :global(*) {
+    flex: none;
   }
 </style>

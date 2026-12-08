@@ -33,6 +33,6 @@
   {#if snapshot}
     <ServerBackups exportEnabled={snapshot.encrypted_export_enabled} activity={snapshot.backup_activity} {lang} {t} {busy} {expired}/>
   {:else if loading}
-    <p role="status">{t("loading")}</p>
+    <p role="status" class="loading-message viewport">{t("loading")}</p>
   {/if}
 </div>

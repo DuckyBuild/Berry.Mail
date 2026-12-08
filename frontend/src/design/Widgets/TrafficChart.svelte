@@ -12,6 +12,15 @@
   const ticks = $derived([peak, peak / 2, 0]);
   const totals = $derived(trafficKinds.map(kind => days.some(day => day[kind] !== null)
     ? days.reduce((sum, day) => sum + (day[kind] ?? 0), 0) : null));
+  let area: HTMLDivElement;
+  let pointerX = $state(0), pointerY = $state(0);
+  let tipWidth = $state(0), tipHeight = $state(0);
+  function point(event: PointerEvent, index: number) {
+    const bounds = area.getBoundingClientRect();
+    pointerX = event.clientX - bounds.left;
+    pointerY = event.clientY - bounds.top;
+    hovered = index;
+  }
   let hovered = $state<number | null>(null);
 </script>
 
@@ -29,30 +38,33 @@
     <div class="axis">
       {#each ticks as tick, i}<span style:top={i * 50 + "%"}>{tick.toLocaleString(lang)}</span>{/each}
     </div>
-    <div class="area">
+    <div class="area" bind:this={area}>
       {#each ticks as _, i}<span class="grid" style:top={i * 50 + "%"}></span>{/each}
       <div class="columns" style:grid-template-columns={"repeat(" + Math.max(1, days.length) + ", minmax(0, 1fr))"}>
         {#each days as day, i (day.utc_day)}
           <div class="column" role="presentation" class:active={hovered === i}
-            onpointerenter={() => hovered = i} onpointerleave={() => hovered = null}>
+            onpointerenter={(event) => point(event, i)} onpointermove={(event) => point(event, i)} onpointerleave={() => hovered = null}>
             <div class="bars">
               {#each trafficKinds as kind, k}
                 {@const count = day[kind]}
                 <span class="bar k{k}" class:empty={!count} style:block-size={(count ?? 0) / peak * 100 + "%"}></span>
               {/each}
             </div>
-            {#if hovered === i}
-              <div class="tip" class:start={i === 0} class:end={i > 0 && i === days.length - 1}>
-                <strong>{trafficDate(day, lang)}</strong>
-                {#each trafficKinds as kind, k}
-                  <span class="tip-row"><span class="swatch k{k}"></span>{t("traffic_" + kind)}
-                    <b>{day[kind] === null ? t("overviewUnknown") : day[kind]!.toLocaleString(lang)}</b></span>
-                {/each}
-              </div>
-            {/if}
           </div>
         {/each}
       </div>
+      {#if hovered !== null && days[hovered]}
+        {@const day = days[hovered]}
+        <div class="tip" bind:offsetWidth={tipWidth} bind:offsetHeight={tipHeight}
+          style:--x={pointerX + "px"} style:--y={pointerY + "px"}
+          style:--w={tipWidth + "px"} style:--h={tipHeight + "px"}>
+          <strong>{trafficDate(day, lang)}</strong>
+          {#each trafficKinds as kind, k}
+            <span class="tip-row"><span class="swatch k{k}"></span>{t("traffic_" + kind)}
+              <b>{day[kind] === null ? t("overviewUnknown") : day[kind]!.toLocaleString(lang)}</b></span>
+          {/each}
+        </div>
+      {/if}
     </div>
     <div class="labels" style:grid-template-columns={"repeat(" + Math.max(1, days.length) + ", minmax(0, 1fr))"}>
       {#each days as day (day.utc_day)}<span>{trafficDate(day, lang)}</span>{/each}
@@ -219,9 +231,10 @@
   .tip {
     position: absolute;
     z-index: 1;
-    bottom: calc(100% - var(--space-xxl));
-    left: 50%;
-    transform: translateX(-50%);
+    left: clamp(0px, calc(var(--x) + var(--space-sm)), 100% - var(--w));
+    top: clamp(0px, calc(var(--y) - var(--h) - var(--space-sm)), 100% - var(--h));
+    width: max-content;
+    max-width: 100%;
     display: grid;
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-md);
@@ -232,15 +245,6 @@
     color: var(--color-text);
     white-space: nowrap;
     pointer-events: none;
-  }
-  .tip.start {
-    left: 0;
-    transform: none;
-  }
-  .tip.end {
-    left: auto;
-    right: 0;
-    transform: none;
   }
   .tip-row {
     display: flex;

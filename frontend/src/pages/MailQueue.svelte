@@ -236,7 +236,7 @@
         <div class="actions"><Button type="submit" disabled={busy || !validPolicy}>{t("queueSavePolicy")}</Button>
           <Button variant="plain" disabled={busy} onclick={() => savedPolicy && resetPolicy(savedPolicy)}>{t("cancelEdit")}</Button></div>
       </form>
-    {:else}<p role="status">{t("loading")}</p>{/if}
+    {:else}<p role="status" class="loading-message">{t("loading")}</p>{/if}
   </Card>
   {#if notice}<div role="status">{t(notice)}</div>{/if}
   <Card flush plainOnCompact>

@@ -98,6 +98,7 @@
   "mailboxAllDomains": "全部域名",
   "mailbox": "邮箱",
   "folderInbox": "收件箱",
+  "folderOutbox": "发件箱",
   "folderSent": "已发送",
   "folderDrafts": "草稿箱",
   "folderArchive": "归档",

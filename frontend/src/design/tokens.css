@@ -71,7 +71,7 @@
     --color-pink-rim-top: #FFE9F0;
     --color-pink-rim-bottom: #EE8DAF;
     --color-pink-ink: #9E2148;
-    --font-family: -apple-system, "BlinkMacSystemFont", "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", "Roboto", sans-serif;
+    --font-family: "D2Coding", -apple-system, "BlinkMacSystemFont", "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", "Roboto", sans-serif;
     --font-family-mono: "D2Coding", "Nanum Gothic Coding", "SF Mono", "Menlo", "Consolas", monospace;
     --text-caption-size: 0.75rem;
     --text-caption-line: 1rem;

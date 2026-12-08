@@ -158,7 +158,7 @@
               {/if}
             </dd></div>
           {/if}
-          <div class="row"><dt>{t("overviewCpu")}</dt><dd class="metered">
+          <div class="row cpu"><dt>{t("overviewCpu")}</dt><dd class="metered">
             {known(cpu, v => (v / 100).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 }))}
             {#if cpu !== null}<Meter value={cpu} max={100}/>{/if}
           </dd></div>
@@ -173,7 +173,7 @@
       </Card>
     </div>
   {:else if loading}
-    <p role="status" class="empty">{t("loading")}</p>
+    <p role="status" class="loading-message viewport">{t("loading")}</p>
   {/if}
   {#if updated}<div class="updated">
       <span class="live" class:stale={!!error} aria-hidden="true"></span>
@@ -188,6 +188,7 @@
   }
   .updated {
     display: flex;
+    justify-content: center;
     min-width: 0;
     align-items: center;
     gap: var(--space-xs) var(--space-sm);
@@ -297,11 +298,11 @@
     overflow-wrap: anywhere;
   }
   .facts dd.metered {
-    display: grid;
-    min-width: calc(var(--space-xxxl) * 2);
-    justify-content: stretch;
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
-  .empty {
-    margin: 0;
+  .facts .cpu { flex-wrap: nowrap; align-items: center; }
+  .metered :global(.DesignMeter) {
+    inline-size: calc(var(--space-xxxl) * 2);
   }
 </style>

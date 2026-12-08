@@ -3806,6 +3806,39 @@ fn temporary_failures_schedule_each_backoff_and_cap_it_at_four_hours() {
 }
 
 #[test]
+fn outbox_pages_include_only_active_deliveries() {
+    let f = setup(0, 0);
+    let active = |limit| {
+        f.core
+            .filtered_queue_page(&f.admin, 0, limit, Some("active".into()), None, None)
+            .unwrap()
+    };
+    assert!(active(10).items.is_empty());
+    f.core
+        .submit(
+            &f.user,
+            "admin@example.com",
+            vec!["a@remote.test".into(), "b@remote.test".into()],
+            &b"From: admin@example.com\r\n\r\nnew\r\n"[..],
+        )
+        .unwrap();
+    let sending = f.core.claim_delivery().unwrap().unwrap();
+    assert_eq!(active(1).next, Some(sending.id));
+    assert_eq!(
+        active(10)
+            .items
+            .iter()
+            .map(|item| item.state.as_str())
+            .collect::<Vec<_>>(),
+        ["sending", "pending"]
+    );
+    f.core
+        .finish_delivery(sending, rmail_core::DeliveryOutcome::Delivered(250))
+        .unwrap();
+    assert_eq!(active(10).items.len(), 1);
+}
+
+#[test]
 fn queue_pages_filter_before_applying_the_cursor_and_limit() {
     use rmail_core::DeliveryOutcome;
     let f = setup(0, 0);

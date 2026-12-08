@@ -98,6 +98,7 @@
   "mailboxAllDomains": "All domains",
   "mailbox": "MailBox",
   "folderInbox": "Inbox",
+  "folderOutbox": "Outbox",
   "folderSent": "Sent",
   "folderDrafts": "Drafts",
   "folderArchive": "Archive",

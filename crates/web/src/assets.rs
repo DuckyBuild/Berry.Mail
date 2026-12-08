@@ -16,7 +16,7 @@ fn asset(path: &str, mime: &'static str) -> Response {
     let Some(file) = Dashboard::get(path) else {
         return ApiError(StatusCode::NOT_FOUND, "not_found").into_response();
     };
-    ([(header::CONTENT_TYPE,mime),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],file.data.into_owned()).into_response()
+    ([(header::CONTENT_TYPE,mime),(header::CONTENT_SECURITY_POLICY,"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")],file.data.into_owned()).into_response()
 }
 
 async fn dashboard() -> Response {
@@ -35,6 +35,10 @@ pub fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
                     "text/javascript; charset=utf-8"
                 } else if name.ends_with(".css") {
                     "text/css; charset=utf-8"
+                } else if name.ends_with(".woff2") {
+                    "font/woff2"
+                } else if name == "D2Coding-OFL.txt" {
+                    "text/plain; charset=utf-8"
                 } else if name.ends_with(".png") {
                     "image/png"
                 } else {
