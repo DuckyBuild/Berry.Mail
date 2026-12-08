@@ -4,23 +4,30 @@
   import Badge from "../design/DesignBadge.svelte";
   import { formatBytes } from "../services/format";
   import type { DomainSummary } from "../services/domain-directory";
-  let { domain, lang, t, disabled = false, open }: {
+  let { domain, lang, t, disabled = false, open, reorderable, highlighted, dragstart, dragover, drop, dragend, keydown }: {
     domain: DomainSummary;
     lang: string;
     t: (key: string) => string;
     disabled?: boolean;
     open: () => void;
+    reorderable: boolean;
+    highlighted: boolean;
+    dragstart: (event: DragEvent & {currentTarget: HTMLButtonElement}) => void;
+    dragover: (event: DragEvent) => void;
+    drop: (event: DragEvent) => void;
+    dragend: () => void;
+    keydown: (event: KeyboardEvent) => void;
   } = $props();
   const id = $props.id();
   const verified = $derived(domain.ownership_verified_at !== null);
 </script>
 
 <!-- 카드 전체를 누르면 상세로 간다. 이름 단추가 카드 크기로 늘어나 누르는 영역이 된다. -->
-<section class="DomainSummaryCard" class:inactive={!domain.active} aria-labelledby={id}>
+<section class="DomainSummaryCard" class:inactive={!domain.active} class:highlighted aria-labelledby={id}>
   <div class="head">
     <span class="mark"><DomainFavicon name={domain.name} domainId={domain.id} /></span>
     <span class="title">
-      <h2 {id}><button type="button" class="open" {disabled} onclick={open}>{domain.name}</button></h2>
+      <h2 {id}><button type="button" class="open" {disabled} onclick={open} draggable={reorderable} ondragstart={dragstart} ondragover={dragover} ondrop={drop} ondragend={dragend} onkeydown={keydown} aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown">{domain.name}</button></h2>
       <span class="sub" class:missing={!domain.mail_hostname}>{domain.mail_hostname ?? t("clientHostMissing")}</span>
     </span>
     {#if !domain.active}<Badge tone="danger">{t("inactive")}</Badge>{/if}
@@ -53,7 +60,9 @@
     background: var(--tint-berry);
     transform: translateY(calc(var(--size-rim) * -1));
   }
-  .DomainSummaryCard:focus-within {
+  .open[draggable="true"] { cursor: grab; }
+  .open[draggable="true"]:active { cursor: grabbing; }
+  .DomainSummaryCard.highlighted, .DomainSummaryCard:focus-within {
     outline: var(--size-focus-ring) solid var(--color-focus);
     outline-offset: var(--size-border);
   }

@@ -10,9 +10,10 @@
 </script>
 
 <script lang="ts">
+  import DnsResultTable from "../design/Widgets/DnsResultTable.svelte";
   import PageTitle from "../design/Widgets/PageTitle.svelte";
   import {spfConfirmations,isConfirmed,confirmSenders} from "./spfConfirmation";
-  import { recordResult, copyRecords, inboundGuidance, publishedMxGuidance, policyKinds, policyRecord, providerRecord, setupGuide, type Provider } from "./setupGuide";
+  import { recordResult, copyRecords, inboundGuidance, publishedMxResult, policyKinds, policyRecord, providerRecord, setupGuide, type Provider } from "./setupGuide";
   import { verificationDelayMs } from "./verification-delay";
   import { verificationHelp } from "./verification";
   import { copyText } from "../services/clipboard";
@@ -206,11 +207,11 @@
     {/each}
     <Button variant="secondary" disabled={busy} onclick={() => act(inspectMx)}>{t("dnsInspectMx")}</Button>
     {#if mx}
-      <div role="status">
-        {#each publishedMxGuidance(mx, t) as line}
-          <p>{line}</p>
-        {/each}
-      </div>
+      {@const result = publishedMxResult(mx, t)}
+      {#if result.records.length}
+        <DnsResultTable label={t("dnsPublishedMx")} headers={[t("dnsPriority"), t("dnsHost")]} rows={result.records}/>
+      {/if}
+      <p role="status">{result.note}</p>
     {/if}
   </section>
   {#each clientServices as service}
@@ -316,13 +317,8 @@
       >
       {#if inspection}
         <div role="status">{t(kind + "_" + inspection.state)}</div>
-        {#each inspection.values.length ? inspection.values : [null] as value}
-          <div class="policy-result">
-            <span class="record-type">TXT</span>
-            <code>{inspection.owner}</code>
-            {#if value !== null}<code class="policy-value">{value}</code>{/if}
-          </div>
-        {/each}
+        <DnsResultTable label={t(kind + "Title")} headers={[t("wizardType"), t("dnsFullName"), t("dnsValue")]}
+          rows={(inspection.values.length ? inspection.values : ["—"]).map(value => ["TXT", inspection.owner, value])}/>
         {#if proposed}
           {@const entry = providerRecord(proposed, provider)}
           <div class="policy-result">
@@ -378,16 +374,10 @@
         </h2>
         <p>{t("dnsPurpose" + record.kind)}</p>
         {#if help}<p>{t(help)}</p>{/if}
-        <div>{t("dnsFullName")} <code>{record.fqdn}</code></div>
-        {#if record.relative_name !== null}<div>
-            {t("dnsRelative")} <code>{record.relative_name || t("dnsLeaveEmpty")}</code>
-          </div>{:else}<div>{t("dnsExternal")}</div>{/if}
-        <div>{t("dnsValue")} <code>{record.value}</code></div>
-        <div>{t("dnsTtlSeconds")} <code>{plan.ttl_seconds}</code></div>
-        {#if record.priority !== null}<div>
-            {t("dnsPriority")}
-            {record.priority}
-          </div>{/if}
+        <DnsResultTable label={record.kind}
+          headers={[t("dnsFullName"), t("dnsRelative"), t("dnsValue"), t("dnsTtlSeconds"), t("dnsPriority"), t("wizardStatus")]}
+          rows={[[record.fqdn, record.relative_name === null ? t("dnsExternal") : record.relative_name || t("dnsLeaveEmpty"),
+            record.value, plan.ttl_seconds, record.priority ?? "—", t("dns_" + state)]]}/>
         <div class="actions">
           <Button variant="plain" onclick={() => copy(record.fqdn)}
             >{t("dnsCopyFull")}</Button
@@ -421,6 +411,8 @@
         onclick={() =>
           copy(copyRecords(plan, provider, { spf, dmarc: policy }))}>{t("dnsCopyAll")}</Button
       >
+    </div>
+    <div class="actions">
       <a href={"data:text/plain;charset=utf-8," + encodeURIComponent(setupGuide(plan, provider, { spf, dmarc: policy }, t, mx, { results: checked, locale: lang }))}
         download={plan.domain + "-dns.txt"}>{t("dnsDownloadGuide")}</a>
       {#if exportPolicies.spf || exportPolicies.dmarc}
@@ -444,20 +436,10 @@
           {@const forwardHelp = verificationHelp("forward", result?.forward_confirmation)}
           <div class="record">
             <strong>{address}</strong>
-            <span
-              >{t("dnsPtrMatch")} · {t(
-                "dns_" +
-                  (checkingReverse ? "verifying" : (result?.ptr ?? "pending")),
-              )}</span
-            >
+            <DnsResultTable label={address} headers={[t("dnsPtrMatch"), t("dnsForwardMatch")]}
+              rows={[[t("dns_" + (checkingReverse ? "verifying" : result?.ptr ?? "pending")),
+                t("dns_" + (checkingReverse ? "verifying" : result?.forward_confirmation ?? (result ? "skipped" : "pending")))]]}/>
             {#if ptrHelp}<p>{t(ptrHelp)}</p>{/if}
-            <span
-              >{t("dnsForwardMatch")} · {t(
-                "dns_" +
-                  (result?.forward_confirmation ??
-                    (result ? "skipped" : "pending")),
-              )}</span
-            >
             {#if forwardHelp}<p>{t(forwardHelp)}</p>{/if}
           </div>
         {/each}
@@ -485,15 +467,13 @@
     {/if}
     {#if ownership}
       <p>{t("dnsOwnershipHelp")}</p>
-      <div>TXT · <code>{ownership.record.fqdn}</code>
+      <DnsResultTable label={t("dnsOwnership")} headers={[t("wizardType"), t("dnsFullName"), t("dnsRelative"), t("dnsValue")]}
+        rows={[["TXT", ownership.record.fqdn, ownership.record.relative_name ?? "—", providerRecord(ownership.record, provider).value]]}/>
+      <div class="actions">
         <Button variant="secondary" disabled={busy} onclick={()=>act(()=>copy(ownership!.record.fqdn))}>{t("dnsCopyFull")}</Button>
-      </div>
-      {#if ownership.record.relative_name}
-        <div>{t("dnsRelative")} <code>{ownership.record.relative_name}</code>
+        {#if ownership.record.relative_name}
           <Button variant="secondary" disabled={busy} onclick={()=>act(()=>copy(ownership!.record.relative_name!))}>{t("dnsCopyRelative")}</Button>
-        </div>
-      {/if}
-      <div>{t("dnsValue")} <code>{providerRecord(ownership.record, provider).value}</code>
+        {/if}
         <Button variant="secondary" disabled={busy} onclick={()=>act(()=>copy(providerRecord(ownership!.record, provider).value))}>{t("dnsCopyValue")}</Button>
       </div>
       <Button disabled={busy} onclick={()=>act(checkOwnership)}>{t("dnsVerifyOwnership")}</Button>
@@ -526,12 +506,6 @@
     white-space: nowrap;
   }
   .policy-result > * { flex: none; }
-  .record-type {
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size);
-    font-weight: var(--text-body-bold-weight);
-  }
-  .policy-value { margin-inline-start: auto; }
   h2 {
     margin: 0;
     font-size: var(--text-callout-size);

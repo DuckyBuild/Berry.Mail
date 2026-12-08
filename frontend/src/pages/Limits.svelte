@@ -74,7 +74,7 @@
 
 <div class="stack">
   <PageTitle title={t(initial.domain ? "domainLimits" : "accountLimits")}/>
-  <strong>{initial.name}</strong>
+  {#if !initial.domain}<strong>{initial.name}</strong>{/if}
   <div>{t("limitsUsed")} · {formatUnit(BigInt(usage.used), "byte", lang)}</div>
   <div>
     {t("limitsToday")} · {BigInt(usage.sent_today).toLocaleString(lang)}

@@ -1,4 +1,8 @@
 {
+  "actionDisable": "비활성화",
+  "actionEnable": "활성화",
+  "actionLimits": "한도",
+  "actionDelete": "삭제",
   "initialSetupToken": "일회용 설정 토큰",
   "overviewMailServer": "메일 서버",
   "overviewConnections": "현재 연결",

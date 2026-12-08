@@ -25,7 +25,7 @@
 
 <div class="refresh"><Button variant="plain" icon="refresh" label={t("refreshMail")} disabled={busy} onclick={()=>load([0])}/></div>
 {#if error}<p role="alert">{t(error)}</p>
-{:else if busy}<p role="status" class="loading-message viewport">{t("loading")}</p>
+{:else if busy}<!-- The shared loading indicator is shown while the request is pending. -->
 {:else if !page.items.length}<p class="folder-empty">{t("emptyFolder")}</p>
 {:else}
   <ul>

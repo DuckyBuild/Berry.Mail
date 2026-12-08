@@ -35,20 +35,18 @@ export type Plan = {
   verification?: { checked_at: number; results: { status: string; conflict?: string }[] } | null;
 };
 export type PublishedMx = {state: "published"; records: [number, string][]} | {state: "missing" | "unreachable"};
-export function publishedMxGuidance(mx: PublishedMx, t: (key: string) => string): string[] {
+export function publishedMxResult(mx: PublishedMx, t: (key: string) => string) {
   if (mx.state !== "published" || !mx.records.length) {
-    return [t(mx.state === "unreachable" ? "dns_unreachable" : "dns_missing")];
+    return {records: [], note: t(mx.state === "unreachable" ? "dns_unreachable" : "dns_missing")};
   }
   const records = [...mx.records].sort(([left], [right]) => left - right);
-  const lines = records.map(([priority, host]) => t("dnsPriority") + " " + priority + " · " + host);
   const [firstPriority, firstHost] = records[0];
   if (records.some(([, host]) => host === ".")) {
-    lines.push(t(records.length === 1 && firstPriority === 0 && firstHost === "." ? "dnsNoInboundMx" : "dnsInvalidNullMx"));
+    return {records, note:t(records.length === 1 && firstPriority === 0 && firstHost === "." ? "dnsNoInboundMx" : "dnsInvalidNullMx")};
   } else {
     const hosts = new Set(records.filter(([priority]) => priority === firstPriority).map(([, host]) => host.toLowerCase()));
-    lines.push(t(hosts.size === 1 ? "dnsFirstMx" : "dnsEqualMx").replace("{hosts}", [...hosts].join(", ")));
+    return {records, note:t(hosts.size === 1 ? "dnsFirstMx" : "dnsEqualMx").replace("{hosts}", [...hosts].join(", "))};
   }
-  return lines;
 }
 
 export type Policy = {
@@ -202,7 +200,8 @@ export function setupGuide(
   }
   if (mx) {
     lines.push("", t("dnsPublishedMx"));
-    lines.push(...publishedMxGuidance(mx, t));
+    const {records, note} = publishedMxResult(mx, t);
+    lines.push(...records.map(([priority, host]) => t("dnsPriority") + " " + priority + " · " + host), note);
   }
   const addresses = plan.records.filter(r => r.kind === "A" || r.kind === "AAAA");
   if (addresses.length) {

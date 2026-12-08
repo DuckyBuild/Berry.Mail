@@ -170,7 +170,7 @@ async function run() {
       await page.route("**/api/setup", async route => { await gate; await route.continue(); }, {times:1});
       await page.goto(localUrl);
       try {
-        const message = page.locator(".loading-message.viewport");
+        const message = page.getByRole("progressbar", {name:"Loading…"});
         await message.waitFor();
         for (const width of [390, 1200]) {
           await page.setViewportSize({width, height:844});
@@ -281,7 +281,8 @@ async function run() {
     });
     assert.ok(Math.max(...bounds) - Math.min(...bounds) < 2);
     const layout = page.locator(".mail-layout");
-    const baseHeight = (await layout.boundingBox()).height;
+    const {height:baseHeight, width:baseWidth} = await layout.boundingBox();
+    const listWidth = (await layout.locator("section").boundingBox()).width;
     assert.ok(baseHeight >= 10 * 44);
     for (const folder of ["Outbox", "Sent", "Spam", "Trash", "Inbox"]) {
       await click(folder);
@@ -291,7 +292,10 @@ async function run() {
       const list = await region.boundingBox(), label = await empty.boundingBox();
       assert.ok(Math.abs(label.x + label.width/2 - list.x - list.width/2) < 1);
       assert.ok(Math.abs(label.y + label.height/2 - list.y - list.height/2) < 1);
-      assert.equal((await layout.boundingBox()).height, baseHeight);
+      const card = await layout.boundingBox();
+      assert.equal(card.height, baseHeight);
+      assert.equal(card.width, baseWidth);
+      assert.equal(list.width, listWidth);
     }
   }
   await page.setViewportSize(originalViewport);
@@ -554,6 +558,15 @@ async function run() {
     await wizard.getByRole("button",{name:"Next",exact:true}).click();
     await wizard.getByRole("heading",{name:"DNS configuration"}).waitFor();
     await wizard.getByRole("button",{name:"Close",exact:true}).click();
+    const cards = page.locator(".domain-list button.open");
+    await cards.nth(1).waitFor();
+    const before = await cards.allTextContents();
+    assert.equal(before.length, 2);
+    await cards.nth(0).dragTo(cards.nth(1));
+    assert.deepEqual(await cards.allTextContents(), before.reverse());
+    await page.reload();
+    await cards.first().waitFor();
+    assert.deepEqual(await cards.allTextContents(), before);
     await openDomain("disposable.example");
     await click("Delete domain");
     const deletion=page.getByRole("dialog",{name:"Delete domain"});
@@ -1441,8 +1454,8 @@ async function run() {
   const mxRoute = "**/api/domains/*/dns/mx";
   await page.route(mxRoute, route => route.fulfill({json:{state:"published",records:[[10,"inbound.example."],[20,"backup.example."]]}}));
   await click("Show published MX records");
-  await inbound.getByText("Priority 10 · inbound.example.",{exact:true}).waitFor();
-  await inbound.getByText("Priority 20 · backup.example.",{exact:true}).waitFor();
+  await inbound.getByRole("row", {name:"10 inbound.example.",exact:true}).waitFor();
+  await inbound.getByRole("row", {name:"20 backup.example.",exact:true}).waitFor();
   await inbound.getByText("Senders first try connecting to inbound.example.",{exact:true}).waitFor();
   await page.unroute(mxRoute);
   const imapStatus = page.getByRole("region", {name:"Incoming mail (IMAP)"});
@@ -1662,7 +1675,7 @@ async function run() {
   }
   await page.unroute(dmarcRoute);
   const reverse = page.getByRole("region",{name:"Reverse DNS",exact:true});
-  await reverse.getByText("PTR hostname match · Not checked").waitFor();
+  await reverse.getByRole("cell",{name:"Not checked",exact:true}).first().waitFor();
   const checkedReverse = page.waitForResponse(r=>r.url().endsWith("/dns/reverse"));
   await click("Check reverse DNS");
   const checks = await (await checkedReverse).json();
@@ -1670,8 +1683,8 @@ async function run() {
   const [addressCheck]=checks;
   assert.equal(addressCheck.hostname,"mail.browser.example");
   assert.equal(addressCheck.address,"8.8.8.8");
-  await reverse.getByText("PTR hostname match · "+labels[addressCheck.ptr]).waitFor();
-  await reverse.getByText("Forward address match · "+(labels[addressCheck.forward_confirmation]??"Skipped")).waitFor();
+  await reverse.getByRole("row").filter({has:page.getByRole("cell")}).getByRole("cell",{name:labels[addressCheck.ptr],exact:true}).first().waitFor();
+  await reverse.getByRole("cell",{name:labels[addressCheck.forward_confirmation]??"Skipped",exact:true}).last().waitFor();
   await page.getByLabel("Public IPv4 address (optional)").fill("");
   await click("Save and generate records");
   await reverse.waitFor({state:"detached"});

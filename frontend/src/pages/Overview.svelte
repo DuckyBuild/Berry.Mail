@@ -174,7 +174,7 @@
       </Card>
     </div>
   {:else if loading}
-    <p role="status" class="loading-message viewport">{t("loading")}</p>
+    <!-- The shared loading indicator is shown while the request is pending. -->
   {/if}
   {#if updated}<div class="updated">
       <span class="live" class:stale={!!error} aria-hidden="true"></span>

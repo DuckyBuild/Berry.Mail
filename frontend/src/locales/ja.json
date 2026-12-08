@@ -1,4 +1,8 @@
 {
+  "actionDisable": "無効化",
+  "actionEnable": "有効化",
+  "actionLimits": "上限",
+  "actionDelete": "削除",
   "initialSetupToken": "初期設定用のワンタイムトークン",
   "overviewMailServer": "メールサーバー",
   "overviewConnections": "現在の接続",

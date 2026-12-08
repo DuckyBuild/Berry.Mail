@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../design/dns-table.css";
   import {onDestroy} from "svelte";
   import Button from "../design/DesignButton.svelte";
   import {copyText} from "../services/clipboard";
@@ -15,7 +16,7 @@
   onDestroy(()=>clearTimeout(timer));
 </script>
 <p>{t("wizardCopyHelp")}</p>
-<div class="table-scroll">
+<div class="dns-table">
   <table><thead><tr>{#each ["wizardType","dnsRelative","dnsValue","dnsPriority","wizardStatus"] as label}<th scope="col">{t(label)}</th>{/each}</tr></thead>
     <tbody>{#each rows as row}
       <tr><td>{row.kind}</td>{#each [row.relative_name || row.fqdn,row.value] as value,j}
@@ -29,10 +30,7 @@
 </div>
 <span role="status">{notice ? t(notice) : ""}</span>
 <style>
-  .table-scroll{min-width:0;overflow-x:auto;border:var(--size-border) solid var(--color-divider);border-radius:var(--radius-md)}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  td,th{white-space:nowrap;text-align:start;padding:var(--space-sm);border-bottom:var(--size-border) solid var(--color-divider)}
-  th{background:var(--color-surface)}
+  td, th { padding: var(--space-sm); }
   .copy-cell{display:inline-flex;max-width:calc(var(--space-xxxl)*6);vertical-align:middle}
   .copy-cell :global(button){cursor:copy}
   .copy-cell.copied :global(svg){color:var(--color-success)}

@@ -1,4 +1,8 @@
 {
+  "actionDisable": "停用",
+  "actionEnable": "啟用",
+  "actionLimits": "配額",
+  "actionDelete": "刪除",
   "initialSetupToken": "一次性設定權杖",
   "overviewMailServer": "郵件伺服器",
   "overviewConnections": "目前連線",

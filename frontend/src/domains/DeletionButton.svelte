@@ -44,7 +44,7 @@
 </script>
 
 {#if scope === "accounts"}
-  <Button variant="plain" destructive icon="trash" label={t("removeMailAccount")} disabled={busy} onclick={open}/>
+  <Button variant="plain" destructive icon="trash" label={t("removeMailAccount")} disabled={busy} onclick={open}>{t("actionDelete")}</Button>
 {:else}
   <Button variant="danger" disabled={busy} onclick={open}>{t("removeMailDomain")}</Button>
   <dialog bind:this={dialog} aria-labelledby={titleId}>

@@ -1,4 +1,8 @@
 {
+  "actionDisable": "停用",
+  "actionEnable": "启用",
+  "actionLimits": "限额",
+  "actionDelete": "删除",
   "initialSetupToken": "一次性设置令牌",
   "overviewMailServer": "邮件服务器",
   "overviewConnections": "当前连接",

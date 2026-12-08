@@ -1,4 +1,8 @@
 {
+  "actionDisable": "Disable",
+  "actionEnable": "Enable",
+  "actionLimits": "Limits",
+  "actionDelete": "Delete",
   "initialSetupToken": "One-time setup token",
   "overviewMailServer": "Mail server",
   "overviewConnections": "Active connections",

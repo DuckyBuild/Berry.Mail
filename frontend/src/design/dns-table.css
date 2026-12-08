@@ -1,0 +1,22 @@
+.dns-table {
+  min-width: 0;
+  overflow-x: auto;
+  border: var(--size-border) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+.dns-table table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dns-table th, .dns-table td { text-align: start; }
+.dns-table th {
+  background: var(--color-selected);
+  color: var(--color-text);
+  font-weight: var(--text-body-bold-weight);
+  border-bottom: var(--size-border) solid var(--color-border-strong);
+}
+.dns-table tbody tr + tr { border-top: var(--size-border) solid var(--color-border-strong); }

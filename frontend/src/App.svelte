@@ -20,7 +20,7 @@
   import Administrators, {readAdmins, type AdminPage} from "./domains/Administrators.svelte";
   import Aliases from "./domains/Aliases.svelte";
   import { readAliasDirectory, readAccounts, type Account, type Domain, type DomainSummary, type Page } from "./services/domain-directory";
-  import DomainSummaryCard from "./domains/DomainSummaryCard.svelte";
+  import DomainList from "./domains/DomainList.svelte";
   import DomainSection from "./domains/DomainSection.svelte";
   import DomainAccounts from "./domains/DomainAccounts.svelte";
   import DomainNameField from "./domains/DomainNameField.svelte";
@@ -513,9 +513,6 @@
   const full = $derived(domainHeader || ["mailbox", "overview", "domains", "queue", "audit", "security", "serverRules", "senderRules"].includes(screen));
 </script>
 
-{#snippet loadingStatus()}
-  {#if busy || $pendingRequests > 0}<LoadingBar label={t("loading")}/>{/if}
-{/snippet}
 {#snippet settingsMenu()}
   <Dropdown
     variant="quiet"
@@ -537,9 +534,10 @@
     change={(v) => act(() => language(v))}
   />
 {/snippet}
+{#if screen === "loading" || busy || $pendingRequests > 0}<LoadingBar label={t("loading")}/>{/if}
 <div class="shell" class:bare={!roles}>
   <div class="panel">
-    {#if !roles}<div class="toolbar">{@render settingsMenu()}{@render loadingStatus()}</div>{/if}
+    {#if !roles}<div class="toolbar">{@render settingsMenu()}</div>{/if}
     <div class="scroll" bind:this={scroller}>
   {#if roles}
     <NavBars
@@ -554,7 +552,6 @@
       closeLabel={t("closeMenu")}
       sheetOnly={["spam", "backups", "security", "signOut"]}
       settings={settingsMenu}
-      status={loadingStatus}
       disabled={busy || composing}
       select={openRail}
     />
@@ -659,7 +656,7 @@
       </form>
       {/snippet}
       {#snippet pageContent()}
-      {#if screen === "loading"}<p role="status" class="loading-message viewport">{t("loading")}</p>
+      {#if screen === "loading"}<!-- The shared loading indicator is shown while the request is pending. -->
       {:else if screen === "failed"}<PageTitle title={t("product")}/>
         <Button disabled={busy} onclick={() => act(initialize)}>
           {t("retry")}
@@ -686,9 +683,8 @@
       {:else if screen === "domains"}<div class="stack" class:domains-empty={!domains.length}>
           <PageTitle title={t("domains")}/>
           {#if !domains.length}<p class="empty-domain-message">{t("emptyDomains")}</p>{/if}
-          {#if domains.length}<div class="domain-list">
-            {#each domains as d (d.id)}<DomainSummaryCard domain={d} {lang} {t} disabled={busy} open={()=>{ selected = d; error = ""; screen = "domainDetail"; }}/>{/each}
-          </div>{/if}
+          {#if domains.length}<DomainList {domains} {lang} {t} disabled={busy}
+            open={d=>{ selected = d; error = ""; screen = "domainDetail"; }}/>{/if}
           {#if roles?.server_admin}<div class="domain-register">
             <Button disabled={busy} onclick={() => wizard={domain:null}}>{t("domainStep")}</Button>
           </div>{/if}

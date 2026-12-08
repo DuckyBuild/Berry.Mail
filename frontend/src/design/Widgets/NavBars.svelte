@@ -19,7 +19,6 @@
     closeLabel,
     sheetOnly = [],
     settings,
-    status,
     disabled = false,
     select,
   }: {
@@ -37,8 +36,6 @@
     sheetOnly?: string[];
     /** '더 보기' 판 아래 줄에 넣는 설정(테마·언어 등). */
     settings?: Snippet;
-    /** 위 막대 아래 가장자리에 겹쳐 그리는 상태 표시(불러오는 중 막대 등). */
-    status?: Snippet;
     disabled?: boolean;
     select: (id: string) => void;
   } = $props();
@@ -81,7 +78,6 @@
     <StampMark />
     <span class="name">{brand}</span>
     {#if pageTitle}<h1 title={pageTitle}><HeadingLabel text={pageTitle} icon={entries.find(item => item.id === current)?.icon ?? "overview"}/></h1>{/if}
-    {#if status}{@render status()}{/if}
   </header>
   <TabBar
     items={tabItems}

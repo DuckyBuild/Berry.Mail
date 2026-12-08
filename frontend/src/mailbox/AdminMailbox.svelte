@@ -99,7 +99,7 @@
   }
   onMount(()=>{void load()});
 </script>
-<div class="stack">
+<div class="stack mailbox-page">
   <PageTitle title={t("mailbox")}/>
   <Card flush>
   <div class="mail-layout" class:writing={composing} style:--page-rows={pageSize}>
@@ -129,11 +129,11 @@
     {#if body}
       {#if body.html}<BodyFrame title={t("message")} html={body.html}/>
       {:else}<pre>{body.text || t("mailBodyEmpty")}</pre>{/if}
-    {:else if busy}<p role="status" class="loading-message viewport">{t("loading")}</p>
+    {:else if busy}<!-- The shared loading indicator is shown while the request is pending. -->
     {:else}
       <p role="alert">{t(readError)}</p><Button onclick={openBody}>{t("retry")}</Button>
     {/if}
-  {:else if busy}<p role="status" class="loading-message viewport">{t("loading")}</p>
+  {:else if busy}<!-- The shared loading indicator is shown while the request is pending. -->
   {:else if error}<p role="alert">{t(error)}</p><Button onclick={load}>{t("retry")}</Button>
   {:else if folder==="Outbox"}
     {#key domain}<Outbox {domain} {lang} {t}/>{/key}
@@ -158,7 +158,11 @@
   </Card>
 </div>
 <style>
+  .mailbox-page { inline-size: 100%; grid-template-columns: minmax(0, 1fr); }
   .mail-layout {
+    inline-size: 100%;
+    min-inline-size: 0;
+    contain: inline-size;
     /* Reserve one full page of two-line rows, separators and page controls. */
     --row-height: max(var(--size-hit-touch), calc(2 * var(--text-body-line) + var(--space-xs) + 2 * var(--space-sm)));
     min-block-size: calc(var(--page-rows) * (var(--row-height) + var(--size-border)) - var(--size-border) + 3 * var(--space-sm) + var(--button-medium-height));
@@ -173,7 +177,8 @@
   .mail-layout{padding:var(--space-sm);display:grid;grid-template-columns:min(36%,calc(var(--space-xxxl)*4)) minmax(0,1fr);gap:var(--space-lg);align-items:start}
   nav{align-self:stretch;align-content:start;border-inline-end:var(--size-border) solid var(--color-divider);padding-inline-end:var(--space-sm)}
   nav,section{display:grid;gap:var(--space-sm);min-width:0}
-  section{overflow-wrap:anywhere}
+  section{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+  :global(.scroll):has(.mailbox-page) { scrollbar-gutter: stable; }
   section:has(> :global(.folder-empty)) {
     align-self: stretch;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
