@@ -152,7 +152,7 @@ To test an isolated installation, run `python3 tests/compose_smoke.py`. It check
 
 To test an upgrade before updating a live installation, set `RMAIL_PREVIOUS_IMAGE` to the local tag of the earlier Blueberry Mail image for the same architecture and run the same test. For example, run `RMAIL_PREVIOUS_IMAGE=rmail:previous python3 tests/compose_smoke.py` from the new source checkout. The test creates mail and a snapshot with the earlier executable, switches the temporary project to the newly built image, verifies that the executable hash changed, and checks mailbox persistence and snapshot recovery.
 
-To publish a versioned Linux AMD64 and ARM64 image, run **Container compatibility** manually on the matching version tag and choose **ghcr** or **dockerhub**. The workflow checks delivery and snapshot recovery, and the executable version on each native runner, then publishes both tested images under one version tag. For GHCR the image name is the lowercase repository path under `ghcr.io`. For Docker Hub, set the repository variable `DOCKERHUB_REPOSITORY` to `namespace/image` and repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` to credentials with push access. A Git tag such as `v0.1.0` produces the image tag `0.1.0`. Push and pull request builds run the compatibility checks only.
+Each push to `main` tests Compose delivery and recovery on Linux AMD64 and ARM64. After both tests pass, GitHub Actions publishes the tested images together as `ghcr.io/woodgh/blueberrymail:latest`. You can also run **Container compatibility** on `main` to repeat the checks and publication.
 
 ### Updating a Compose installation
 
