@@ -7,12 +7,13 @@ on:
       registry:
         description: Publish the tested version tag
         type: choice
-        options: [none, ghcr, dockerhub]
+        options: [none, ghcr, dockerhub, refresh-ghcr-latest]
         default: none
 permissions:
   contents: read
 jobs:
   compose:
+    if: inputs.registry != 'refresh-ghcr-latest'
     outputs:
       tested_commit: ${{ steps.source.outputs.commit }}
     strategy:
@@ -42,7 +43,7 @@ jobs:
           retention-days: 1
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.registry != 'none'
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && (inputs.registry == 'ghcr' || inputs.registry == 'dockerhub')
     needs: compose
     runs-on: ubuntu-24.04
     permissions:
@@ -92,3 +93,32 @@ jobs:
             sources+=("$(docker image inspect --format '{{index .RepoDigests 0}}' "$ref-$arch")")
           done
           docker buildx imagetools create --tag "$ref" "${sources[@]}"
+
+  latest:
+    needs: publish
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' &&
+      ((inputs.registry == 'ghcr' && needs.publish.result == 'success') ||
+      inputs.registry == 'refresh-ghcr-latest')
+    runs-on: ubuntu-24.04
+    concurrency: ghcr-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Point latest to the highest published stable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          command -v skopeo >/dev/null || sudo apt-get install -y skopeo
+          printf '%s' "$GH_TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version=$(skopeo list-tags "docker://$repo" | jq -r '.Tags[]' |
+            grep -Ex '(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)' | sort -V | tail -1)
+          source="docker://$repo:$version"
+          manifest=$(mktemp)
+          skopeo inspect --raw "$source" > "$manifest"
+          jq -e '([.manifests[].platform | select(.os == "linux") | .architecture] | contains(["amd64","arm64"]))' "$manifest"
+          digest=$(skopeo manifest-digest "$manifest")
+          skopeo copy --all --preserve-digests "docker://$repo@$digest" "docker://$repo:latest"
+          skopeo inspect --raw "docker://$repo:latest" | cmp "$manifest" -
