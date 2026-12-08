@@ -1,0 +1,26 @@
+[package]
+name = "rmail-imap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+encodify = "1"
+mail-parser = { version = "0.11", features = ["full_encoding"] }
+encoding_rs = "0.8"
+rmail-net = { path = "../net" }
+rmail-core.workspace = true
+rmail-system.workspace = true
+rmail-tls = { path = "../tls" }
+imap-codec = { version = "1.0.0", default-features = false, features = ["starttls"] }
+tokio = { version = "1", features = ["net"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+base64 = "0.22"
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+rmail-storage.workspace = true
+rcgen = "0.14"
+rmail-smtp = { path = "../smtp" }

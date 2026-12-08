@@ -1,0 +1,94 @@
+name: Container compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      registry:
+        description: Publish the tested version tag
+        type: choice
+        options: [none, ghcr, dockerhub]
+        default: none
+permissions:
+  contents: read
+jobs:
+  compose:
+    outputs:
+      tested_commit: ${{ steps.source.outputs.commit }}
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - id: source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Test Compose delivery and recovery
+        env:
+          RMAIL_EXPECT_ARCH: ${{ matrix.arch }}
+          RMAIL_TESTED_IMAGE_TAR: ${{ github.ref_type == 'tag' && inputs.registry && inputs.registry != 'none' && format('{0}/rmail.tar', runner.temp) || '' }}
+        run: python3 tests/compose_smoke.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.ref_type == 'tag' && inputs.registry && inputs.registry != 'none'
+        with:
+          name: tested-linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/rmail.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.registry != 'none'
+    needs: compose
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Verify the release tag still points to the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_COMMIT: ${{ needs.compose.outputs.tested_commit }}
+        run: python3 scripts/check_release_tag.py "$TESTED_COMMIT"
+      - name: Publish to GitHub Container Registry
+        if: inputs.registry == 'ghcr'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "RELEASE_REPO=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish to Docker Hub
+        if: inputs.registry == 'dockerhub'
+        env:
+          REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY }}
+          USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          [[ "$REPOSITORY" =~ ^[a-z0-9_-]+/[a-z0-9_-]+$ ]]
+          echo "RELEASE_REPO=docker.io/$REPOSITORY" >> "$GITHUB_ENV"
+          printf '%s' "$TOKEN" | docker login -u "$USERNAME" --password-stdin
+      - name: Publish the tested multi-platform image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="$RELEASE_REPO:${GITHUB_REF_NAME#v}"
+          sources=()
+          for arch in amd64 arm64; do
+            dir="$RUNNER_TEMP/$arch"
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "tested-linux-$arch" --dir "$dir"
+            image=$(docker load -i "$dir/rmail.tar" | sed -n 's/^Loaded image ID: //p')
+            [[ "$image" =~ ^sha256:[0-9a-f]{64}$ ]]
+            test "$(docker inspect --format '{{.Architecture}}' "$image")" = "$arch"
+            docker tag "$image" "$ref-$arch"
+            docker push "$ref-$arch"
+            sources+=("$(docker image inspect --format '{{index .RepoDigests 0}}' "$ref-$arch")")
+          done
+          docker buildx imagetools create --tag "$ref" "${sources[@]}"

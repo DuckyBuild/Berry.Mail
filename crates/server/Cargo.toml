@@ -1,0 +1,43 @@
+[package]
+name = "mailserver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+instant-acme = { version = "0.8.6", default-features = false, features = ["ring", "hyper-rustls"] }
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+rmail-system = { path = "../system" }
+rmail-web = { path = "../web" }
+rmail-dns = { path = "../dns" }
+rmail-imap = { path = "../imap" }
+rmail-tls = { path = "../tls" }
+rmail-core.workspace = true
+rmail-storage.workspace = true
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt","macros","signal","process"] }
+tracing.workspace = true
+tracing-subscriber = "0.3"
+rmail-smtp = { path = "../smtp" }
+rmail-queue = { path = "../queue" }
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+rpassword = "7"
+tempfile.workspace = true
+age = { version = "0.11.2", default-features = false }
+tar = { version = "0.4", default-features = false }
+
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8.1"
+
+[dev-dependencies]
+rustls.workspace = true
+tokio = { version = "1", features = ["test-util"] }
+rcgen = "0.14"

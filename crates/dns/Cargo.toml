@@ -1,0 +1,15 @@
+[package]
+name = "rmail-dns"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hickory-resolver = "0.25.2"
+mailrs-spf = { version = "3.0.0", default-features = false }
+rand = "0.9"
+rmail-core.workspace = true
+serde = { version = "1", features = ["derive"] }
+tracing.workspace = true
+tokio = { version = "1", features = ["rt", "time", "macros", "sync"] }

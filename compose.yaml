@@ -1,0 +1,26 @@
+services:
+  mailserver:
+    build: .
+    environment:
+      # Generate a first-setup token with openssl rand -hex 32.
+      BLUEBERRY_MAIL_SETUP_TOKEN: "${BLUEBERRY_MAIL_SETUP_TOKEN:-}"
+    restart: unless-stopped
+    stop_grace_period: 60s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - mail-data:/var/lib/rmail/data
+    ports:
+      - "127.0.0.1:${BLUEBERRY_MAIL_HTTPS_PORT:-8444}:8443"
+      - "127.0.0.1:${BLUEBERRY_MAIL_SMTP_PORT:-2525}:2525"
+      - "127.0.0.1:${BLUEBERRY_MAIL_SUBMISSION_PORT:-1587}:1587"
+      - "127.0.0.1:${BLUEBERRY_MAIL_SMTPS_PORT:-1465}:1465"
+      - "127.0.0.1:${BLUEBERRY_MAIL_IMAP_PORT:-1143}:1143"
+      - "127.0.0.1:${BLUEBERRY_MAIL_IMAPS_PORT:-1993}:1993"
+volumes:
+  mail-data:

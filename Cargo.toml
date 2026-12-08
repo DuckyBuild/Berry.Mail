@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+mail-auth = { version = "0.13.3", default-features = false, features = ["ring"] }
+rmail-core = { path = "crates/core" }
+rmail-auth = { path = "crates/auth" }
+rmail-storage = { path = "crates/storage" }
+rmail-system = { path = "crates/system" }
+thiserror = "2"
+tracing = "0.1"
+tempfile = "3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

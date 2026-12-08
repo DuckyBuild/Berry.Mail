@@ -1,0 +1,147 @@
+name: Native compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Prepare a GitHub draft release from the selected version tag
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+    env:
+      CARGO_INCREMENTAL: '0'
+      PYTHONUTF8: '1'
+      RUSTUP_TOOLCHAIN: 1.99.0-${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Build embedded dashboard
+        working-directory: frontend
+        shell: bash
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - name: Install native Rust toolchain
+        run: rustup toolchain install ${{ env.RUSTUP_TOOLCHAIN }} --profile minimal
+      - name: Build release binary
+        run: cargo build --release --locked -p mailserver
+      - name: Enable DNS zone interoperability checks
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: |
+          brew list --versions unbound >/dev/null || brew install unbound
+          echo "RMAIL_TEST_UNBOUND=$(brew --prefix unbound)/sbin/unbound" >> "$GITHUB_ENV"
+      - name: Test protocols, restart, backup and restore
+        run: cargo test --release --locked --workspace
+      - name: Verify embedded dashboard and webmail in Chromium
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        working-directory: frontend
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps --no-shell chromium
+          npm run test:browser
+          mkdir -p ../target/measurements
+          node tests/setup.browser.mjs --measure-setup > ../target/measurements/browser-setup.json
+      - name: Verify Thunderbird submission and IMAPS synchronization
+        if: matrix.target == 'aarch64-apple-darwin'
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/rmail-thunderbird.XXXXXX")
+          curl --fail --location --retry 2 "https://download-installer.cdn.mozilla.net/pub/thunderbird/releases/153.8.0esr/mac/en-US/Thunderbird%20153.8.0esr.dmg" -o "$work/thunderbird.dmg"
+          echo "9ccd4843cdc177c367cbca4866a64197551d7552c839162e26960b3f3d86a1da  $work/thunderbird.dmg" | shasum -a 256 --check
+          command -v 7zz >/dev/null || brew install sevenzip
+          7zz x "$work/thunderbird.dmg" '-ir!Thunderbird.app' "-o$work" >/dev/null
+          app="$work/Thunderbird/Thunderbird.app"
+          codesign --verify -R='anchor apple generic and identifier "org.mozilla.thunderbird" and certificate leaf[subject.OU] = "43AQ936H96"' "$app"
+          RMAIL_THUNDERBIRD="$app/Contents/MacOS/thunderbird" cargo test --release --locked -p rmail-imap --test clients thunderbird -- --ignored
+      - name: Verify HTTP-01 and DNS-01 issuance and certificate renewal with Pebble
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          export GOBIN="$RUNNER_TEMP/pebble-bin"
+          mkdir -p "$GOBIN"
+          go install github.com/letsencrypt/pebble/v2/cmd/pebble@v2.8.0
+          go install github.com/letsencrypt/pebble/v2/cmd/pebble-challtestsrv@v2.8.0
+          python3 tests/acme_pebble.py --release "$(go env GOMODCACHE)/github.com/letsencrypt/pebble/v2@v2.8.0" --pebble "$GOBIN/pebble" --dns "$GOBIN/pebble-challtestsrv"
+          python3 tests/acme_pebble.py --release --dns-hook "$(go env GOMODCACHE)/github.com/letsencrypt/pebble/v2@v2.8.0" --pebble "$GOBIN/pebble" --dns "$GOBIN/pebble-challtestsrv"
+      - name: Exercise Linux user service with systemd
+        if: runner.os == 'Linux'
+        run: |
+          sudo systemctl start "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          python3 crates/server/tests/systemd.py target/release/mailserver
+      - name: Exercise Windows Service Control Manager lifecycle
+        if: runner.os == 'Windows'
+        run: python crates/server/tests/windows_service.py target/release/mailserver.exe
+      - name: Measure native idle memory
+        shell: bash
+        run: |
+          binary=target/release/mailserver
+          if [[ "$RUNNER_OS" == "Windows" ]]; then binary+=.exe; fi
+          mkdir -p target/measurements
+          python benchmarks/idle_memory.py "$binary" > target/measurements/idle.json
+      - name: Test development supervisor and native packaging
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Package and verify executable
+        run: python scripts/package_native.py ${{ matrix.target }} --delivery-report target/measurements/first-delivery.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: native-measurements-${{ matrix.target }}
+          path: target/measurements/*.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: rmail-${{ matrix.target }}
+          path: target/packages/
+          if-no-files-found: error
+          compression-level: 0
+
+  draft-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_release && github.ref_type == 'tag'
+    needs: native
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Collect and verify packages from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'rmail-*' --dir "$RUNNER_TEMP/native-packages"
+          python3 scripts/stage_native_release.py "$GITHUB_REF_NAME" "$RUNNER_TEMP/native-packages" "$RUNNER_TEMP/release-assets" --repository "$GITHUB_REPOSITORY"
+      - name: Create draft for the tested tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/check_release_tag.py "$(git rev-parse HEAD)"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Blueberry Mail $GITHUB_REF_NAME" --generate-notes

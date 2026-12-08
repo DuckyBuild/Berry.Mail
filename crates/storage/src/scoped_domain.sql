@@ -1,0 +1,12 @@
+INSERT INTO main.domain_admins SELECT * FROM live.domain_admins WHERE domain IN (SELECT id FROM main.domains) AND principal IN (SELECT id FROM main.principals);
+INSERT INTO main.domain_dns SELECT * FROM live.domain_dns WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.domain_ownership SELECT * FROM live.domain_ownership WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.ownership_rechecks(domain,rejected,due_at) SELECT domain,rejected,0 FROM live.ownership_rechecks WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.catch_all SELECT * FROM live.catch_all WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.sender_rules SELECT * FROM live.sender_rules WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.domain_content_policy SELECT * FROM live.domain_content_policy WHERE domain IN (SELECT id FROM main.domains);
+DELETE FROM main.domain_mail_traffic;
+INSERT INTO main.domain_mail_traffic SELECT * FROM live.domain_mail_traffic WHERE domain IN (SELECT id FROM main.domains);
+DELETE FROM main.domain_forwarded_traffic;
+INSERT INTO main.domain_forwarded_traffic SELECT * FROM live.domain_forwarded_traffic WHERE domain IN (SELECT id FROM main.domains);
+INSERT INTO main.domain_favicons SELECT * FROM live.domain_favicons WHERE domain IN (SELECT id FROM main.domains);

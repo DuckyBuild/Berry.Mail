@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS draft_senders (
+    draft INTEGER PRIMARY KEY REFERENCES web_drafts(id) ON DELETE CASCADE,
+    address TEXT NOT NULL
+);

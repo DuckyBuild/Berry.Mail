@@ -1,0 +1,28 @@
+[package]
+name = "rmail-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mail-auth.workspace = true
+ring = "0.17"
+base64 = "0.22"
+serde_json = "1"
+serde = "1"
+hex = "0.4"
+rmail-core.workspace = true
+rmail-system.workspace = true
+rusqlite = { version = "0.43", features = ["bundled"] }
+tempfile.workspace = true
+uuid = { version = "1", features = ["v4"] }
+tracing.workspace = true
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
+[dev-dependencies]
+rmail-auth.workspace = true

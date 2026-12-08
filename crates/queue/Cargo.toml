@@ -1,0 +1,27 @@
+[package]
+name = "rmail-queue"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rmail-dns = { path = "../dns" }
+smtp-proto = "0.2.5"
+tokio-rustls = { version = "0.26", default-features = false }
+rmail-core.workspace = true
+mail-send = { version = "0.7", default-features = false, features = ["ring","tls12"] }
+tokio = { version = "1", features = ["rt","time","fs","sync","macros","io-util"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+rusqlite = "0.43"
+mail-auth.workspace = true
+rmail-storage.workspace = true
+rmail-smtp = { path = "../smtp" }
+rmail-tls = { path = "../tls" }
+tempfile.workspace = true
+rustls.workspace = true
+rcgen = "0.14"
+hickory-resolver = "0.25.2"

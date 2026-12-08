@@ -1,0 +1,299 @@
+<!doctype html><html lang="ko" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blueberry Mail · 초기 설정 시안</title><style>
+/* 자동 생성 파일입니다. Design/tokens.json을 고친 뒤 design-token 스킬(generate.py)로 다시 만드세요. */
+/* 1pt = 1 CSS px. 글자는 rem(16pt = 1rem)이라 브라우저 글자 크기 설정을 따른다. 테마 고정: <html data-theme="light|dark"> */
+
+:root {
+    color-scheme: light dark;
+    --color-background: #FFFFFF;
+    --color-surface: #F5F5F7;
+    --color-surface-raised: #FFFFFF;
+    --color-border: #E0E0E5;
+    --color-border-strong: #85858A;
+    --color-text: #1C1C1E;
+    --color-text-secondary: #5F5F66;
+    --color-text-disabled: #AEAEB2;
+    --color-primary: #0A5FD1;
+    --color-on-primary: #FFFFFF;
+    --color-success: #1E7A34;
+    --color-warning: #8A5A00;
+    --color-danger: #C62828;
+    --color-on-danger: #FFFFFF;
+    --color-focus: #0A5FD1;
+    --color-overlay: #00000066;
+    --color-transparent: #00000000;
+    --font-family: system-ui, -apple-system, "Segoe UI", "Roboto", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --font-family-mono: "SF Mono", "Consolas", "Roboto Mono", monospace;
+    --text-caption-size: 0.75rem;
+    --text-caption-line: 1rem;
+    --text-caption-weight: 400;
+    --text-body-size: 0.875rem;
+    --text-body-line: 1.25rem;
+    --text-body-weight: 400;
+    --text-body-bold-size: 0.875rem;
+    --text-body-bold-line: 1.25rem;
+    --text-body-bold-weight: 600;
+    --text-callout-size: 1rem;
+    --text-callout-line: 1.5rem;
+    --text-callout-weight: 400;
+    --text-title-size: 1.25rem;
+    --text-title-line: 1.75rem;
+    --text-title-weight: 600;
+    --text-headline-size: 1.5rem;
+    --text-headline-line: 2rem;
+    --text-headline-weight: 700;
+    --text-display-size: 2rem;
+    --text-display-line: 2.5rem;
+    --text-display-weight: 700;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+    --space-xxxl: 48px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+    --size-hit-touch: 44px;
+    --size-hit-pointer: 24px;
+    --size-control: 32px;
+    --size-icon: 16px;
+    --size-icon-large: 24px;
+    --size-border: 1px;
+    --size-focus-ring: 2px;
+    --shadow-low: 0 1px 3px rgb(0 0 0 / 0.12);
+    --shadow-mid: 0 4px 12px rgb(0 0 0 / 0.16);
+    --shadow-high: 0 12px 32px rgb(0 0 0 / 0.24);
+    --motion-fast: 120ms;
+    --motion-normal: 200ms;
+    --motion-slow: 320ms;
+    --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --easing-enter: cubic-bezier(0, 0, 0, 1);
+    --easing-exit: cubic-bezier(0.3, 0, 1, 1);
+    /* 미디어 쿼리에는 변수를 못 쓰므로 같은 값을 직접 쓴다. 스크립트에서 읽을 때 사용 */
+    --breakpoint-regular: 600px;
+    --breakpoint-wide: 1024px;
+    --state-hover: 0.08;
+    --state-pressed: 0.12;
+    --state-disabled: 0.38;
+    /* 컴포넌트 프리셋. 컴포넌트 CSS가 변형 변수를 자기 변수(--button-background 등)로 받아 쓴다 */
+    --dropdown-chevron: "chevronDown";
+    --dropdown-chevron-size: var(--size-icon);
+    --password-show-icon: "eye";
+    --password-hide-icon: "eyeSlash";
+    --input-check-icon: "checkmark";
+    --input-check-color: var(--color-success);
+    --button-radius: var(--radius-md);
+    --button-primary-background: var(--color-primary);
+    --button-primary-foreground: var(--color-on-primary);
+    --button-primary-border: var(--color-transparent);
+    --button-primary-border-width: 0px;
+    --button-primary-radius: var(--radius-md);
+    --button-secondary-background: var(--color-surface);
+    --button-secondary-foreground: var(--color-text);
+    --button-secondary-border: var(--color-border-strong);
+    --button-secondary-border-width: var(--size-border);
+    --button-secondary-radius: var(--radius-md);
+    --button-plain-background: var(--color-transparent);
+    --button-plain-foreground: var(--color-primary);
+    --button-plain-border: var(--color-transparent);
+    --button-plain-border-width: 0px;
+    --button-plain-radius: var(--radius-md);
+    --button-danger-background: var(--color-danger);
+    --button-danger-foreground: var(--color-on-danger);
+    --button-danger-border: var(--color-transparent);
+    --button-danger-border-width: 0px;
+    --button-danger-radius: var(--radius-md);
+    --button-small-height: 28px;
+    --button-small-padding-x: var(--space-md);
+    --button-small-gap: var(--space-xs);
+    --button-small-icon: var(--size-icon);
+    --button-small-text-size: var(--text-caption-size);
+    --button-small-text-line: var(--text-caption-line);
+    --button-small-text-weight: var(--text-caption-weight);
+    --button-medium-height: 36px;
+    --button-medium-padding-x: var(--space-lg);
+    --button-medium-gap: var(--space-sm);
+    --button-medium-icon: var(--size-icon);
+    --button-medium-text-size: var(--text-body-size);
+    --button-medium-text-line: var(--text-body-line);
+    --button-medium-text-weight: var(--text-body-weight);
+    --button-large-height: 44px;
+    --button-large-padding-x: var(--space-xl);
+    --button-large-gap: var(--space-sm);
+    --button-large-icon: var(--size-icon-large);
+    --button-large-text-size: var(--text-callout-size);
+    --button-large-text-line: var(--text-callout-line);
+    --button-large-text-weight: var(--text-callout-weight);
+    --input-background: var(--color-background);
+    --input-foreground: var(--color-text);
+    --input-placeholder: var(--color-text-secondary);
+    --input-icon: var(--color-text-secondary);
+    --input-border: var(--color-border-strong);
+    --input-focus-border: var(--color-focus);
+    --input-error-border: var(--color-danger);
+    --input-border-width: var(--size-border);
+    --input-focus-border-width: var(--size-focus-ring);
+    --input-radius: var(--radius-md);
+    --input-small-height: 28px;
+    --input-small-padding-x: var(--space-sm);
+    --input-small-gap: var(--space-xs);
+    --input-small-icon: var(--size-icon);
+    --input-small-text-size: var(--text-caption-size);
+    --input-small-text-line: var(--text-caption-line);
+    --input-small-text-weight: var(--text-caption-weight);
+    --input-medium-height: 36px;
+    --input-medium-padding-x: var(--space-md);
+    --input-medium-gap: var(--space-sm);
+    --input-medium-icon: var(--size-icon);
+    --input-medium-text-size: var(--text-body-size);
+    --input-medium-text-line: var(--text-body-line);
+    --input-medium-text-weight: var(--text-body-weight);
+    --input-large-height: 44px;
+    --input-large-padding-x: var(--space-lg);
+    --input-large-gap: var(--space-sm);
+    --input-large-icon: var(--size-icon-large);
+    --input-large-text-size: var(--text-callout-size);
+    --input-large-text-line: var(--text-callout-line);
+    --input-large-text-weight: var(--text-callout-weight);
+    --menu-background: var(--color-surface-raised);
+    --menu-foreground: var(--color-text);
+    --menu-secondary-foreground: var(--color-text-secondary);
+    --menu-highlight-background: var(--color-primary);
+    --menu-highlight-foreground: var(--color-on-primary);
+    --menu-separator: var(--color-border);
+    --menu-border: var(--color-border);
+    --menu-border-width: var(--size-border);
+    --menu-radius: var(--radius-md);
+    --menu-padding: var(--space-xs);
+    --menu-offset: var(--space-xs);
+    --menu-min-width: 160px;
+    --menu-shadow: var(--shadow-mid);
+    --menu-max-visible-items: 8;
+    --menu-small-height: 28px;
+    --menu-small-padding-x: var(--space-sm);
+    --menu-small-gap: var(--space-sm);
+    --menu-small-icon: var(--size-icon);
+    --menu-small-text-size: var(--text-caption-size);
+    --menu-small-text-line: var(--text-caption-line);
+    --menu-small-text-weight: var(--text-caption-weight);
+    --menu-medium-height: 32px;
+    --menu-medium-padding-x: var(--space-md);
+    --menu-medium-gap: var(--space-sm);
+    --menu-medium-icon: var(--size-icon);
+    --menu-medium-text-size: var(--text-body-size);
+    --menu-medium-text-line: var(--text-body-line);
+    --menu-medium-text-weight: var(--text-body-weight);
+    --menu-large-height: 44px;
+    --menu-large-padding-x: var(--space-lg);
+    --menu-large-gap: var(--space-md);
+    --menu-large-icon: var(--size-icon-large);
+    --menu-large-text-size: var(--text-callout-size);
+    --menu-large-text-line: var(--text-callout-line);
+    --menu-large-text-weight: var(--text-callout-weight);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-background: #1C1C1E;
+        --color-surface: #2C2C2E;
+        --color-surface-raised: #3A3A3C;
+        --color-border: #3F3F43;
+        --color-border-strong: #8E8E93;
+        --color-text: #F2F2F7;
+        --color-text-secondary: #AEAEB2;
+        --color-text-disabled: #636366;
+        --color-primary: #4C9AFF;
+        --color-on-primary: #0B1A2E;
+        --color-success: #4CC764;
+        --color-warning: #F2B33D;
+        --color-danger: #FF6B6B;
+        --color-on-danger: #2A0B0B;
+        --color-focus: #4C9AFF;
+        --color-overlay: #00000099;
+        --color-transparent: #00000000;
+    }
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-background: #1C1C1E;
+    --color-surface: #2C2C2E;
+    --color-surface-raised: #3A3A3C;
+    --color-border: #3F3F43;
+    --color-border-strong: #8E8E93;
+    --color-text: #F2F2F7;
+    --color-text-secondary: #AEAEB2;
+    --color-text-disabled: #636366;
+    --color-primary: #4C9AFF;
+    --color-on-primary: #0B1A2E;
+    --color-success: #4CC764;
+    --color-warning: #F2B33D;
+    --color-danger: #FF6B6B;
+    --color-on-danger: #2A0B0B;
+    --color-focus: #4C9AFF;
+    --color-overlay: #00000099;
+    --color-transparent: #00000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-fast: 0ms;
+        --motion-normal: 0ms;
+        --motion-slow: 0ms;
+    }
+}
+*{box-sizing:border-box}
+body{margin:0;font:var(--text-body-size)/var(--text-body-line) var(--font-family);color:var(--color-text);background:var(--color-surface);word-break:keep-all;overflow-wrap:anywhere}
+.tools{position:sticky;top:0;z-index:1;padding:8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--color-background);border-bottom:1px solid var(--color-border)}
+select,input,button{font:inherit;color:inherit}
+#frame{margin:var(--space-xl) auto;max-width:100%;background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden}
+header,article,footer{padding:var(--space-xl)}header{display:flex;align-items:center;gap:var(--space-sm);border-bottom:1px solid var(--color-border);font-size:var(--text-title-size);font-weight:var(--text-title-weight)}
+.language{margin-inline-start:auto;color:var(--color-text-secondary);font-size:var(--text-body-size)}.language select{min-height:var(--size-hit-touch);border-radius:var(--radius-md);color:var(--color-text);background:var(--color-background);padding-inline:var(--space-sm)}.logo{display:grid;place-items:center;width:var(--size-control);height:var(--size-control);color:var(--color-background);background:var(--color-text);border-radius:var(--radius-md)}
+main{display:flex;flex-wrap:wrap}aside{flex:1 1 calc(var(--space-xxxl)*4);padding:var(--space-xl);background:var(--color-surface)}
+article{min-width:0;flex:3 1 calc(var(--space-xxxl)*7)}article>*{max-width:calc(var(--space-xxxl)*10)}
+h1{font-size:var(--text-display-size);line-height:var(--text-display-line);margin:0}p{color:var(--color-text-secondary);margin:var(--space-sm) 0 var(--space-xl)}
+ol{padding-inline-start:var(--space-xl);margin:var(--space-md) 0}li{padding-block:var(--space-xs)}
+form,label.field{display:grid;gap:var(--space-sm)}form{gap:var(--space-lg)}
+.field input{padding:var(--space-md);width:100%;border:1px solid var(--input-border);border-radius:var(--input-radius);background:var(--color-background);min-height:var(--size-hit-touch)}.password input{min-width:0}.password button{flex-shrink:1;min-width:0}.password{display:flex;gap:var(--space-xs)}
+button{cursor:pointer;border-radius:var(--button-radius);min-height:var(--size-hit-touch);padding:0 var(--space-lg);border:1px solid var(--color-border-strong);background:var(--color-surface)}
+.primary{--button-background:var(--button-primary-background);color:var(--button-primary-foreground);background:var(--button-background);border-color:var(--button-primary-border);justify-self:start}
+button:hover{box-shadow:var(--shadow-low)}button:active{filter:brightness(.9)}button:disabled{opacity:var(--state-disabled);cursor:wait}
+:focus-visible{outline:var(--size-focus-ring) solid var(--color-focus);outline-offset:var(--size-border)}
+#message{color:var(--color-danger)}[hidden]{display:none!important}footer{border-top:1px solid var(--color-border);color:var(--color-text-secondary)}details{padding:var(--space-lg)}
+</style>
+<div class="tools" aria-label="시안 도구"><label>화면 <select id="screen"><option>초기 설정</option><option>로그인</option></select></label>
+<label>테마 <select id="theme"><option value="light">라이트</option><option value="dark">다크</option></select></label>
+<label>너비 <select id="width"><option>768</option><option>390</option><option>1280</option></select></label>
+<label>상태 <select id="state"><option>내용</option><option>불러오는 중</option><option>빈 상태</option><option>오류</option></select></label>
+<label>글자 <select id="zoom"><option>100%</option><option>200%</option></select></label></div>
+<div id="frame"><header><span class="logo" aria-hidden="true">✉</span>Blueberry Mail<label class="language"><span id="languageLabel">언어</span> <select id="language" class="DesignDropdownButton"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></label></header><main>
+<aside><strong id="asideTitle">서버 설정</strong><ol id="steps"><li aria-current="step">관리자 계정 만들기</li><li>도메인 등록</li><li>메일 계정 만들기</li></ol></aside>
+<article><h1 id="heading"></h1><p id="intro"></p><p id="message" role="status"></p>
+<form><label class="field"><span id="loginLabel">사용자 이름</span><input id="login" class="DesignTextField" autocomplete="off" required></label>
+<label class="field"><span id="passwordLabel">비밀번호</span><span class="password"><input id="password" type="password" class="DesignPasswordField" autocomplete="off" required><button type="button" id="reveal" aria-pressed="false">보기</button></span></label>
+<button id="action" class="DesignButton primary medium"></button></form></article></main>
+<footer>시안에서는 입력한 정보를 저장하지 않습니다.</footer></div>
+<details><summary>시안 메모</summary>웹 · 터치 및 키보드 지원. 새 컴포넌트는 DesignButton, DesignTextField, DesignPasswordField입니다. 색과 크기는 기본 디자인 토큰을 사용합니다.</details>
+<script>
+const translations={"ja": {"product": "Blueberry Mail", "language": "言語", "serverSetup": "サーバー設定", "adminStep": "管理者アカウントを作成", "domainStep": "ドメインを追加", "accountStep": "メールアカウントを作成", "adminHelp": "ドメインとメールアカウントを管理する最初の管理者を登録してください。", "signIn": "ログイン", "loginHelp": "このサーバーに登録したアカウントでログインしてください。", "username": "ユーザー名", "password": "パスワード", "showPassword": "パスワードを表示", "hidePassword": "パスワードを隠す", "createAdmin": "管理者を作成", "signOut": "ログアウト", "loading": "読み込み中…", "retry": "再試行", "network": "サーバーに接続できません。接続を確認して再試行してください。", "invalid_credentials": "ユーザー名とパスワードを確認してください。", "login_throttled": "ログイン試行が多すぎます。しばらくしてから再試行してください。", "setup_complete": "管理者は登録済みです。ログインしてください。", "invalid_input": "入力した値を確認してください。", "automatic": "自動", "serverLanguage": "既定の表示言語", "personalLanguage": "自分の表示言語"}, "zh-CN": {"product": "Blueberry Mail", "language": "语言", "serverSetup": "服务器设置", "adminStep": "创建管理员账户", "domainStep": "添加域名", "accountStep": "创建邮箱账户", "adminHelp": "创建第一个管理员账户以管理域名和邮箱账户。", "signIn": "登录", "loginHelp": "请使用此服务器上的账户登录。", "username": "用户名", "password": "密码", "showPassword": "显示密码", "hidePassword": "隐藏密码", "createAdmin": "创建管理员", "signOut": "退出登录", "loading": "正在加载…", "retry": "重试", "network": "无法连接服务器。请检查连接后重试。", "invalid_credentials": "请检查用户名和密码。", "login_throttled": "登录尝试过多。请稍后重试。", "setup_complete": "管理员已存在。请登录以继续。", "invalid_input": "请检查输入的内容。", "automatic": "自动", "serverLanguage": "默认界面语言", "personalLanguage": "我的界面语言"}, "en": {"product": "Blueberry Mail", "language": "Language", "serverSetup": "Server setup", "adminStep": "Create administrator", "domainStep": "Add domain", "accountStep": "Create mail account", "adminHelp": "Create the first administrator to manage domains and mail accounts.", "signIn": "Sign in", "loginHelp": "Sign in with an account registered on this server.", "username": "Username", "password": "Password", "showPassword": "Show password", "hidePassword": "Hide password", "createAdmin": "Create administrator", "signOut": "Sign out", "loading": "Loading…", "retry": "Try again", "network": "Could not reach the server. Check the connection and try again.", "invalid_credentials": "Check your username and password.", "login_throttled": "Too many sign-in attempts. Try again later.", "setup_complete": "An administrator already exists. Sign in to continue.", "invalid_input": "Check the values you entered.", "automatic": "Automatic", "serverLanguage": "Default interface language", "personalLanguage": "My interface language"}, "ko": {"product": "Blueberry Mail", "language": "언어", "serverSetup": "서버 설정", "adminStep": "관리자 계정 만들기", "domainStep": "도메인 등록", "accountStep": "메일 계정 만들기", "adminHelp": "도메인과 메일 계정을 관리할 첫 번째 관리자를 등록하세요.", "signIn": "로그인", "loginHelp": "서버에 등록된 계정으로 로그인하세요.", "username": "사용자 이름", "password": "비밀번호", "showPassword": "비밀번호 보기", "hidePassword": "비밀번호 숨기기", "createAdmin": "관리자 만들기", "signOut": "로그아웃", "loading": "불러오는 중…", "retry": "다시 시도", "network": "서버에 연결하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.", "invalid_credentials": "사용자 이름과 비밀번호를 확인하세요.", "login_throttled": "로그인 시도가 많습니다. 잠시 후 다시 시도하세요.", "setup_complete": "관리자가 이미 등록되어 있습니다. 로그인하세요.", "invalid_input": "입력한 값을 확인하세요.", "automatic": "자동", "serverLanguage": "기본 화면 언어", "personalLanguage": "내 화면 언어"}, "zh-TW": {"product": "Blueberry Mail", "language": "語言", "serverSetup": "伺服器設定", "adminStep": "建立管理員帳號", "domainStep": "新增網域", "accountStep": "建立郵件帳號", "adminHelp": "請建立第一個管理員帳號，以管理網域和郵件帳號。", "signIn": "登入", "loginHelp": "請使用此伺服器上的帳號登入。", "username": "使用者名稱", "password": "密碼", "showPassword": "顯示密碼", "hidePassword": "隱藏密碼", "createAdmin": "建立管理員", "signOut": "登出", "loading": "載入中…", "retry": "重試", "network": "無法連線到伺服器。請檢查連線後再試一次。", "invalid_credentials": "請確認使用者名稱與密碼。", "login_throttled": "登入嘗試次數過多。請稍後再試。", "setup_complete": "管理員已存在。請登入以繼續。", "invalid_input": "請確認輸入的內容。", "automatic": "自動", "serverLanguage": "預設介面語言", "personalLanguage": "我的介面語言"}};
+const el=id=>document.getElementById(id);
+function render(){const setup=el('screen').selectedIndex===0;const state=el('state').selectedIndex;
+document.documentElement.dataset.theme=el('theme').value;document.documentElement.style.fontSize=el('zoom').value;el('frame').style.width=el('width').value+'px';
+const lang=el('language').value,t=translations[lang];el('frame').lang=lang;
+el('heading').textContent=setup?t.adminStep:t.signIn;el('asideTitle').textContent=setup?t.serverSetup:t.product;el('steps').hidden=!setup;
+[...el('steps').children].forEach((li,i)=>li.textContent=[t.adminStep,t.domainStep,t.accountStep][i]);
+el('intro').textContent=setup?t.adminHelp:t.loginHelp;el('languageLabel').textContent=t.language;el('loginLabel').textContent=t.username;el('passwordLabel').textContent=t.password;
+el('reveal').textContent=el('password').type==='password'?t.showPassword:t.hidePassword;
+el('message').textContent=['','서버 상태를 확인하고 있습니다.','아직 입력한 계정 정보가 없습니다.','연결하지 못했습니다. 서버 상태를 확인한 뒤 다시 시도하세요.'][state];
+el('message').hidden=state===0;el('action').textContent=setup?t.createAdmin:t.signIn;el('action').disabled=state===1;
+}
+document.querySelectorAll('select').forEach(x=>x.onchange=render);
+el('reveal').onclick=()=>{const p=el('password'),show=p.type==='password',a=p.selectionStart,b=p.selectionEnd;p.type=show?'text':'password';el('reveal').textContent=show?translations[el('language').value].hidePassword:translations[el('language').value].showPassword;el('reveal').setAttribute('aria-pressed',String(show));p.focus();p.setSelectionRange(a,b)};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();el('password').value='';el('message').hidden=false;el('message').textContent='시안 동작을 확인했습니다.'};render();
+</script></html>

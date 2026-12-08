@@ -1,0 +1,22 @@
+/* 블루베리 유리 상자. 바탕은 위가 밝고 아래로 옅은 색이 돌며, 테두리는 아래로 갈수록 진하고, 안쪽 가장자리에 흰 빛이 돈다.
+   모든 위젯이 이 변수만 써서 같은 모양을 낸다. 값은 tokens.css의 색·간격 토큰에서 온다. */
+:root {
+  --glass-fill: linear-gradient(170deg, var(--color-glass-top), var(--color-glass-bottom)) padding-box,
+    linear-gradient(180deg, var(--color-glass-rim-top), var(--color-glass-rim-bottom)) border-box;
+  --glass-shadow: inset 0 0 var(--space-xl) var(--color-glass-glow),
+    0 var(--space-md) var(--space-xxl) calc(var(--space-xl) * -1) var(--color-glass-shade);
+  --glass-shadow-flat: inset 0 0 var(--space-lg) var(--color-glass-glow);
+  --tint-berry: linear-gradient(160deg, var(--color-berry-top), var(--color-berry-bottom)) padding-box,
+    linear-gradient(180deg, var(--color-berry-rim-top), var(--color-berry-rim-bottom)) border-box;
+  --tint-leaf: linear-gradient(160deg, var(--color-leaf-top), var(--color-leaf-bottom)) padding-box,
+    linear-gradient(180deg, var(--color-leaf-rim-top), var(--color-leaf-rim-bottom)) border-box;
+  --tint-plum: linear-gradient(160deg, var(--color-plum-top), var(--color-plum-bottom)) padding-box,
+    linear-gradient(180deg, var(--color-plum-rim-top), var(--color-plum-rim-bottom)) border-box;
+  --tint-pink: linear-gradient(160deg, var(--color-pink-top), var(--color-pink-bottom)) padding-box,
+    linear-gradient(180deg, var(--color-pink-rim-top), var(--color-pink-rim-bottom)) border-box;
+  --primary-fill: linear-gradient(180deg, var(--color-primary-top), var(--color-primary)) padding-box,
+    linear-gradient(180deg, var(--color-primary-rim-top), var(--color-primary-rim-bottom)) border-box;
+  --page-fill: radial-gradient(farthest-side at 10% 0%, var(--color-berry-top), transparent) no-repeat,
+    radial-gradient(farthest-side at 100% 100%, var(--color-plum-top), transparent) no-repeat,
+    var(--color-background);
+}

@@ -1,0 +1,373 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>도메인 등록 마법사 시안</title><style>/* 자동 생성 파일입니다. Design/tokens.json을 고친 뒤 design-token 스킬(generate.py)로 다시 만드세요. */
+/* 1pt = 1 CSS px. 글자는 rem(16pt = 1rem)이라 브라우저 글자 크기 설정을 따른다. 테마 고정: <html data-theme="light|dark"> */
+
+:root {
+    color-scheme: light dark;
+    --color-background: #EEEDEA;
+    --color-panel: #FFFFFF;
+    --color-surface: #F5F7F6;
+    --color-surface-raised: #FFFFFF;
+    --color-border: #E8EDEB;
+    --color-divider: #F0F3F1;
+    --color-border-strong: #7A897F;
+    --color-text: #242B29;
+    --color-text-secondary: #5F6E65;
+    --color-text-disabled: #A7B0AB;
+    --color-primary: #285A4B;
+    --color-on-primary: #FFFFFF;
+    --color-brand: #27574C;
+    --color-on-brand: #FFFFFF;
+    --color-brand-accent: #4F7D67;
+    --color-stamp-paper: #FFFFFF;
+    --color-selected: #E2E8E4;
+    --color-on-selected: #244D41;
+    --color-soft: #EDF4EF;
+    --color-soft-border: #E0EBE3;
+    --color-success: #2F6B4F;
+    --color-warning: #8A5A14;
+    --color-danger: #A24A3E;
+    --color-on-danger: #FFFFFF;
+    --color-warning-soft: #F5EBDD;
+    --color-on-warning-soft: #7A4E14;
+    --color-danger-soft: #F6E3E0;
+    --color-on-danger-soft: #8E3A30;
+    --color-neutral-soft: #F0F3F1;
+    --color-on-neutral-soft: #4F5B55;
+    --color-focus: #526F61;
+    --color-overlay: #18281E66;
+    --color-chart1: #285A4B;
+    --color-chart2: #6E9A82;
+    --color-chart3: #9A6B2F;
+    --color-transparent: #00000000;
+    --font-family: -apple-system, "BlinkMacSystemFont", "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", "Roboto", sans-serif;
+    --font-family-mono: "D2Coding", "Nanum Gothic Coding", "SF Mono", "Menlo", "Consolas", monospace;
+    --text-caption-size: 0.75rem;
+    --text-caption-line: 1rem;
+    --text-caption-weight: 400;
+    --text-body-size: 0.875rem;
+    --text-body-line: 1.25rem;
+    --text-body-weight: 400;
+    --text-body-bold-size: 0.875rem;
+    --text-body-bold-line: 1.25rem;
+    --text-body-bold-weight: 600;
+    --text-callout-size: 1rem;
+    --text-callout-line: 1.5rem;
+    --text-callout-weight: 400;
+    --text-title-size: 1.125rem;
+    --text-title-line: 1.5rem;
+    --text-title-weight: 600;
+    --text-headline-size: 1.25rem;
+    --text-headline-line: 1.75rem;
+    --text-headline-weight: 700;
+    --text-display-size: 1.5rem;
+    --text-display-line: 2rem;
+    --text-display-weight: 700;
+    --text-overline-size: 0.625rem;
+    --text-overline-line: 1rem;
+    --text-overline-weight: 700;
+    --text-input-touch-size: 1rem;
+    --text-input-touch-line: 1.5rem;
+    --text-input-touch-weight: 400;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+    --space-xxxl: 48px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+    --size-hit-touch: 44px;
+    --size-hit-pointer: 24px;
+    --size-control: 32px;
+    --size-icon: 16px;
+    --size-icon-large: 24px;
+    --size-border: 1px;
+    --size-focus-ring: 2px;
+    --shadow-low: 0 1px 2px rgb(0 0 0 / 0.06);
+    --shadow-mid: 0 4px 12px rgb(0 0 0 / 0.16);
+    --shadow-high: 0 12px 32px rgb(0 0 0 / 0.24);
+    --motion-fast: 120ms;
+    --motion-normal: 200ms;
+    --motion-slow: 320ms;
+    --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --easing-enter: cubic-bezier(0, 0, 0, 1);
+    --easing-exit: cubic-bezier(0.3, 0, 1, 1);
+    /* 미디어 쿼리에는 변수를 못 쓰므로 같은 값을 직접 쓴다. 스크립트에서 읽을 때 사용 */
+    --breakpoint-regular: 600px;
+    --breakpoint-wide: 1024px;
+    --state-hover: 0.08;
+    --state-pressed: 0.12;
+    --state-disabled: 0.38;
+    /* 컴포넌트 프리셋. 컴포넌트 CSS가 변형 변수를 자기 변수(--button-background 등)로 받아 쓴다 */
+    --dropdown-chevron: "chevronDown";
+    --dropdown-chevron-size: var(--size-icon);
+    --password-show-icon: "eye";
+    --password-hide-icon: "eyeSlash";
+    --input-check-icon: "checkmark";
+    --input-check-color: var(--color-success);
+    --button-radius: var(--radius-md);
+    --button-primary-background: var(--color-primary);
+    --button-primary-foreground: var(--color-on-primary);
+    --button-primary-border: var(--color-transparent);
+    --button-primary-border-width: 0px;
+    --button-primary-radius: var(--radius-md);
+    --button-secondary-background: var(--color-surface-raised);
+    --button-secondary-foreground: var(--color-text);
+    --button-secondary-border: var(--color-border-strong);
+    --button-secondary-border-width: var(--size-border);
+    --button-secondary-radius: var(--radius-md);
+    --button-plain-background: var(--color-transparent);
+    --button-plain-foreground: var(--color-primary);
+    --button-plain-border: var(--color-transparent);
+    --button-plain-border-width: 0px;
+    --button-plain-radius: var(--radius-md);
+    --button-danger-background: var(--color-danger);
+    --button-danger-foreground: var(--color-on-danger);
+    --button-danger-border: var(--color-transparent);
+    --button-danger-border-width: 0px;
+    --button-danger-radius: var(--radius-md);
+    --button-small-height: 36px;
+    --button-small-padding-x: var(--space-md);
+    --button-small-gap: var(--space-xs);
+    --button-small-icon: var(--size-icon);
+    --button-small-text-size: var(--text-body-size);
+    --button-small-text-line: var(--text-body-line);
+    --button-small-text-weight: var(--text-body-weight);
+    --button-medium-height: 40px;
+    --button-medium-padding-x: var(--space-lg);
+    --button-medium-gap: var(--space-sm);
+    --button-medium-icon: var(--size-icon);
+    --button-medium-text-size: var(--text-body-size);
+    --button-medium-text-line: var(--text-body-line);
+    --button-medium-text-weight: var(--text-body-weight);
+    --button-large-height: 44px;
+    --button-large-padding-x: var(--space-xl);
+    --button-large-gap: var(--space-sm);
+    --button-large-icon: var(--size-icon);
+    --button-large-text-size: var(--text-body-size);
+    --button-large-text-line: var(--text-body-line);
+    --button-large-text-weight: var(--text-body-weight);
+    --input-background: var(--color-surface-raised);
+    --input-foreground: var(--color-text);
+    --input-placeholder: var(--color-text-secondary);
+    --input-icon: var(--color-text-secondary);
+    --input-border: var(--color-border-strong);
+    --input-focus-border: var(--color-focus);
+    --input-error-border: var(--color-danger);
+    --input-border-width: var(--size-border);
+    --input-focus-border-width: var(--size-focus-ring);
+    --input-radius: var(--radius-md);
+    --input-small-height: 28px;
+    --input-small-padding-x: var(--space-sm);
+    --input-small-gap: var(--space-xs);
+    --input-small-icon: var(--size-icon);
+    --input-small-text-size: var(--text-caption-size);
+    --input-small-text-line: var(--text-caption-line);
+    --input-small-text-weight: var(--text-caption-weight);
+    --input-medium-height: 36px;
+    --input-medium-padding-x: var(--space-md);
+    --input-medium-gap: var(--space-sm);
+    --input-medium-icon: var(--size-icon);
+    --input-medium-text-size: var(--text-body-size);
+    --input-medium-text-line: var(--text-body-line);
+    --input-medium-text-weight: var(--text-body-weight);
+    --input-large-height: 44px;
+    --input-large-padding-x: var(--space-lg);
+    --input-large-gap: var(--space-sm);
+    --input-large-icon: var(--size-icon-large);
+    --input-large-text-size: var(--text-callout-size);
+    --input-large-text-line: var(--text-callout-line);
+    --input-large-text-weight: var(--text-callout-weight);
+    --menu-background: var(--color-surface-raised);
+    --menu-foreground: var(--color-text);
+    --menu-secondary-foreground: var(--color-text-secondary);
+    --menu-highlight-background: var(--color-soft);
+    --menu-highlight-foreground: var(--color-text);
+    --menu-separator: var(--color-border);
+    --menu-border: var(--color-border);
+    --menu-border-width: var(--size-border);
+    --menu-radius: var(--radius-md);
+    --menu-padding: var(--space-xs);
+    --menu-offset: var(--space-xs);
+    --menu-min-width: 192px;
+    --menu-shadow: var(--shadow-mid);
+    --menu-max-visible-items: 8;
+    --menu-small-height: 28px;
+    --menu-small-padding-x: var(--space-sm);
+    --menu-small-gap: var(--space-sm);
+    --menu-small-icon: var(--size-icon);
+    --menu-small-text-size: var(--text-caption-size);
+    --menu-small-text-line: var(--text-caption-line);
+    --menu-small-text-weight: var(--text-caption-weight);
+    --menu-medium-height: 36px;
+    --menu-medium-padding-x: var(--space-md);
+    --menu-medium-gap: var(--space-sm);
+    --menu-medium-icon: var(--size-icon);
+    --menu-medium-text-size: var(--text-body-size);
+    --menu-medium-text-line: var(--text-body-line);
+    --menu-medium-text-weight: var(--text-body-weight);
+    --menu-large-height: 44px;
+    --menu-large-padding-x: var(--space-lg);
+    --menu-large-gap: var(--space-md);
+    --menu-large-icon: var(--size-icon-large);
+    --menu-large-text-size: var(--text-callout-size);
+    --menu-large-text-line: var(--text-callout-line);
+    --menu-large-text-weight: var(--text-callout-weight);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-background: #202522;
+        --color-panel: #2A302D;
+        --color-surface: #262C29;
+        --color-surface-raised: #303A34;
+        --color-border: #46534A;
+        --color-divider: #3B4640;
+        --color-border-strong: #7D8C82;
+        --color-text: #E5EBE7;
+        --color-text-secondary: #A5B3AA;
+        --color-text-disabled: #6A766F;
+        --color-primary: #9BC7AE;
+        --color-on-primary: #16231C;
+        --color-brand: #3D7A64;
+        --color-on-brand: #FFFFFF;
+        --color-brand-accent: #9FC0AC;
+        --color-stamp-paper: #ECE8DD;
+        --color-selected: #45534A;
+        --color-on-selected: #F3F7F4;
+        --color-soft: #33423A;
+        --color-soft-border: #46534A;
+        --color-success: #8FD1A9;
+        --color-warning: #E7B874;
+        --color-danger: #F0A197;
+        --color-on-danger: #2A0B0B;
+        --color-warning-soft: #4A3A22;
+        --color-on-warning-soft: #F3D9B0;
+        --color-danger-soft: #4D2F2B;
+        --color-on-danger-soft: #F6C9C2;
+        --color-neutral-soft: #3B4640;
+        --color-on-neutral-soft: #D5DDD8;
+        --color-focus: #9BC7AE;
+        --color-overlay: #00000099;
+        --color-chart1: #9BC7AE;
+        --color-chart2: #5F8A72;
+        --color-chart3: #C9A35E;
+        --color-transparent: #00000000;
+    }
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-background: #202522;
+    --color-panel: #2A302D;
+    --color-surface: #262C29;
+    --color-surface-raised: #303A34;
+    --color-border: #46534A;
+    --color-divider: #3B4640;
+    --color-border-strong: #7D8C82;
+    --color-text: #E5EBE7;
+    --color-text-secondary: #A5B3AA;
+    --color-text-disabled: #6A766F;
+    --color-primary: #9BC7AE;
+    --color-on-primary: #16231C;
+    --color-brand: #3D7A64;
+    --color-on-brand: #FFFFFF;
+    --color-brand-accent: #9FC0AC;
+    --color-stamp-paper: #ECE8DD;
+    --color-selected: #45534A;
+    --color-on-selected: #F3F7F4;
+    --color-soft: #33423A;
+    --color-soft-border: #46534A;
+    --color-success: #8FD1A9;
+    --color-warning: #E7B874;
+    --color-danger: #F0A197;
+    --color-on-danger: #2A0B0B;
+    --color-warning-soft: #4A3A22;
+    --color-on-warning-soft: #F3D9B0;
+    --color-danger-soft: #4D2F2B;
+    --color-on-danger-soft: #F6C9C2;
+    --color-neutral-soft: #3B4640;
+    --color-on-neutral-soft: #D5DDD8;
+    --color-focus: #9BC7AE;
+    --color-overlay: #00000099;
+    --color-chart1: #9BC7AE;
+    --color-chart2: #5F8A72;
+    --color-chart3: #C9A35E;
+    --color-transparent: #00000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-fast: 0ms;
+        --motion-normal: 0ms;
+        --motion-slow: 0ms;
+    }
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--color-background);color:var(--color-text);font-family:var(--font-family)}aside{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--color-surface);z-index:1}main{margin:auto;max-width:100%;padding:var(--space-lg)}article{margin:var(--space-xl) auto;padding:var(--space-xl);max-width:calc(var(--space-xxxl)*12);background:var(--color-surface-raised);border:var(--size-border) solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-mid)}h1{font-size:var(--text-headline-size)}h2{font-size:var(--text-title-size)}label,section{display:grid;gap:var(--space-sm)}section{gap:var(--space-lg)}input,button{font:inherit;color:inherit;border-radius:var(--radius-md);border:var(--size-border) solid var(--color-border);background:var(--color-surface);padding:var(--space-sm) var(--space-md)}button{cursor:pointer}button:hover{border-color:var(--color-primary)}button:active{opacity:.8}button:focus-visible,input:focus-visible{outline:var(--size-focus-ring) solid var(--color-focus)}.primary{background:var(--button-primary-background);color:var(--button-primary-foreground)}footer{display:flex;justify-content:space-between;gap:var(--space-sm);margin-top:var(--space-xl)}small,p{color:var(--color-text-secondary)}code{overflow-wrap:anywhere}details{margin:var(--space-lg)}[hidden]{display:none}article,section,label,input,.records,.record,.copyrow,code{min-width:0}
+input{width:100%}.dnshead,.copyrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm)}
+.dnshead{flex-wrap:wrap}.dnshead h2,.dnshead p{margin:0}.records,.record{display:grid;gap:var(--space-md)}
+.record{padding:var(--space-lg);border:var(--size-border) solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
+.copyrow{align-items:start}.copyrow div{min-width:0}.copyrow small,.copyrow code{display:block}.copyrow button{flex:none}
+code{margin-top:var(--space-xs);word-break:break-all}.record p{margin:0}.dnsinputs{display:grid;gap:var(--space-md);grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--space-xxxl)*4)),1fr))}
+</style>
+<aside aria-label="시안 도구"><select aria-label="테마" onchange="document.documentElement.dataset.theme=this.value"><option value="light">라이트</option><option value="dark">다크</option></select><select aria-label="너비" onchange="frame.style.width=this.value+'px'"><option>390</option><option>768</option><option>1280</option></select><select aria-label="상태" onchange="statusline.textContent=['','처리 중…','아직 확인된 결과가 없습니다.','확인하지 못했습니다. 설정을 확인하고 다시 시도하세요.'][this.selectedIndex]"><option>내용</option><option>불러오는 중</option><option>빈 상태</option><option>오류</option></select><select aria-label="글자 크기" onchange="document.documentElement.style.fontSize=this.value"><option>100%</option><option>200%</option></select></aside>
+<main id="frame" style="width:390px"><article role="dialog" aria-labelledby="title"><small id="step"></small><h1 id="title"></h1>
+<section><label>도메인 이름<input class="DesignTextField" id="domain" value="example.org"></label></section>
+<section hidden>
+<div class="dnsinputs"><label>메일 서버 호스트 이름<input id="host" class="DesignTextField"></label><label>공인 IPv4 주소<input id="ip" class="DesignTextField" value="203.0.113.10"></label></div>
+<div class="dnshead"><h2>등록할 DNS 레코드</h2><button id="all">전체 복사</button></div>
+<small>DNS 제공업체에서 아래 레코드를 추가하세요. @는 도메인 자체를 뜻합니다. TTL은 자동을 사용하세요.</small>
+<div class="records" id="records"></div><button onclick="statusline.textContent='시안 · DNS 전파 대기 중'">DNS 검증</button></section>
+<section hidden><label>테스트 메일 계정<input class="DesignTextField" id="sender"></label><label>테스트를 받을 외부 이메일 주소<input class="DesignTextField" type="email" placeholder="you@example.net"></label><button onclick="statusline.textContent='시안 · 테스트 메일 발송 대기'">테스트 메일 보내기</button><p>외부 받은편지함에서 테스트 메일에 답장한 뒤 수신 여부를 확인하세요.</p><button onclick="statusline.textContent='시안 · 답장 수신 대기 중'">답장 수신 확인</button></section><p id="statusline" role="status"></p><footer><button id="prev" onclick="show(n-1)">이전</button><button class="DesignButton primary medium" id="next" onclick="advance()"></button></footer></article><details><summary>시안 메모</summary>웹 · 키보드 및 터치 지원. 기존 버튼·입력·표면·간격 토큰 사용. 새 구성은 도메인 등록 대화상자입니다. 모든 결과는 시안 예시입니다.</details></main>
+<script>
+let n=0;
+const titles=['도메인 등록','DNS 등록','이메일 보내기·받기 테스트'];
+function show(i){
+  n=i;document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);
+  step.textContent=(i+1)+' / 3';document.getElementById('title').textContent=titles[i];
+  prev.hidden=i===0;next.textContent=['도메인 등록 후 계속','송수신 테스트로','마침'][i];statusline.textContent='';
+}
+function advance(){
+  if(n===2){statusline.textContent='시안 확인 완료';return}
+  if(n===0){if(!host.value||host.dataset.domain!==domain.value)host.value='mail.'+domain.value;
+    host.dataset.domain=domain.value;sender.value='support@'+domain.value;renderRecords()}
+  show(n+1)
+}
+async function copy(text,button){
+  try{await navigator.clipboard.writeText(text);button.textContent='복사됨'}
+  catch{statusline.textContent='클립보드 접근이 차단되었습니다. 값을 선택해 복사하세요.'}
+}
+function element(tag,text,cls){
+  const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el
+}
+function renderRecords(){
+  const zone=domain.value.trim(), fqdn=host.value.trim().replace(/\.$/,'');
+  const name=fqdn.endsWith('.'+zone)?fqdn.slice(0,-zone.length-1):fqdn+'.';
+  const rows=[['A','메일 서버 주소',name,ip.value.trim()],['MX','수신 서버','@',fqdn+'.'],
+    ['TXT','SPF','@','v=spf1 mx -all'],['TXT','DKIM · 예시 공개키','mail._domainkey','v=DKIM1; k=rsa; p=EXAMPLE_PUBLIC_KEY'],
+    ['TXT','DMARC','_dmarc','v=DMARC1; p=none']];
+  records.replaceChildren();all.textContent='전체 복사';
+  for(const [type,title,key,value] of rows){
+    const card=element('div','','record');card.append(element('strong',type+' · '+title));
+    for(const [label,text] of [['이름 / 호스트',key],['값 / 내용',value]]){
+      const row=element('div','','copyrow'),field=element('div',''),button=element('button','복사');
+      field.append(element('small',label),element('code',text));
+      button.setAttribute('aria-label',title+' '+label+' 복사');button.onclick=()=>copy(text,button);
+      row.append(field,button);card.append(row)
+    }
+    if(type==='MX')card.append(element('small','우선순위 10'));records.append(card)
+  }
+  all.onclick=()=>copy(rows.map(([type,,key,value])=>[type,key,value,...(type==='MX'?['10']:[])].join('\t')).join('\n'),all);
+}
+host.oninput=ip.oninput=renderRecords;
+show(0);if(location.hash==='#dns')advance();
+</script></html>

@@ -1,0 +1,13 @@
+[package]
+name = "rmail-markdown"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+ammonia = "4"
+mail-builder = "0.4"
+html5ever = "0.40"
+url = "2"

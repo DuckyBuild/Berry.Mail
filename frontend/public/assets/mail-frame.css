@@ -1,0 +1,5 @@
+body { margin: 0; }
+main { display: flow-root; padding: 0.5rem; overflow-wrap: anywhere; }
+img { max-width: 100%; height: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+table { max-width: 100%; }
