@@ -152,7 +152,7 @@ To test an isolated installation, run `python3 tests/compose_smoke.py`. It check
 
 To test an upgrade before updating a live installation, set `RMAIL_PREVIOUS_IMAGE` to the local tag of the earlier Berry image for the same architecture and run the same test. For example, run `RMAIL_PREVIOUS_IMAGE=rmail:previous python3 tests/compose_smoke.py` from the new source checkout. The test creates mail and a snapshot with the earlier executable, switches the temporary project to the newly built image, verifies that the executable hash changed, and checks mailbox persistence and snapshot recovery.
 
-Each push to `main` tests Compose delivery and recovery on Linux AMD64 and ARM64. After both tests pass, GitHub Actions publishes the tested images together as `ghcr.io/woodgh/blueberrymail:latest`. You can also run **Container compatibility** on `main` to repeat the checks and publication.
+Each push to `main` tests Compose delivery and recovery on Linux AMD64 and ARM64. After both tests pass, GitHub Actions publishes the tested images together as `ghcr.io/woodgh/berry.mail:latest`. You can also run **Container compatibility** on `main` to repeat the checks and publication.
 
 ### Updating a Compose installation
 
