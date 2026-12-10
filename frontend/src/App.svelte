@@ -728,9 +728,6 @@
                   <Limits initial={{endpoint:base+"/quota",name:domain.name,domain:true,usage}} {usage} {lang} {t} {act} {busy}/>
                 {/snippet}
               </DomainSection>
-              <DomainSection id="admins" load={()=>readAdmins(domain.id)} {t}>
-                {#snippet children(initial)}<Administrators {domain} {initial} {t} {act} {busy}/>{/snippet}
-              </DomainSection>
             {/if}
             {#key directoryRevision}<DomainSection id="aliases" load={()=>readAliasDirectory(domain.id)} {t}>
               {#snippet children(initial)}<Aliases {domain} {initial} {t} {act} {busy}/>{/snippet}
