@@ -733,10 +733,8 @@
               {#snippet children(initial)}<Aliases {domain} {initial} {t} {act} {busy}/>{/snippet}
             </DomainSection>{/key}
             <DomainSection id="traffic" load={()=>Promise.all([api<DailyTraffic[]>(base+"/traffic"),api<MonthlyUsage[]>(base+"/forwarding-usage")])} {t}>
-              {#snippet children(data, refresh)}
-                <TrafficPanel days={data[0]} {lang} {t}>
-                  {#snippet actions()}<Button variant="secondary" disabled={busy} onclick={refresh}>{t("refreshMail")}</Button>{/snippet}
-                </TrafficPanel>
+              {#snippet children(data)}
+                <TrafficPanel borderless days={data[0]} {lang} {t}/>
                 <MonthlyForwarding months={data[1]} {lang} {t}/>
               {/snippet}
             </DomainSection>
@@ -753,7 +751,6 @@
           <PageTitle title={selected.name}/>
           <TrafficPanel days={trafficDays} {lang} {t}>
             {#snippet actions()}
-              <Button variant="secondary" disabled={busy} onclick={()=>selected && act(()=>loadTraffic(selected!))}>{t("refreshMail")}</Button>
               <Button variant="plain" disabled={busy} onclick={backToDomain}>{t("back")}</Button>
             {/snippet}
           </TrafficPanel>

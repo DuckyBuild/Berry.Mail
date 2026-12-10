@@ -103,7 +103,7 @@
   </PageHeader>
   {#if notice}<div role="status">{t(notice)}</div>{/if}
   <div class="cards">
-    <Card icon="security" title={t("spamContentCheck")}>
+    <Card borderless={!!domain} icon="security" title={t("spamContentCheck")}>
       <!-- 긴 설명 대신 '검사 항목 – 점수' 줄로 보인다. -->
       <dl class="scores">
         {#each scoreRules as rule (rule.name)}
@@ -121,7 +121,7 @@
           onclick={()=>act(saveThreshold)}>{t("saveShort")}</Button>
       </div>
     </Card>
-    <Card icon="rules" title={t("senderRules")} subtitle={t("ruleSubtitle")} flush>
+    <Card borderless={!!domain} transparent={!!domain} icon="rules" title={t("senderRules")} subtitle={t("ruleSubtitle")} flush>
       {#snippet actions()}
         <Button variant={adding ? "plain" : "primary"} disabled={busy} expanded={adding}
           onclick={() => { adding = !adding; sender = ""; }}>{t(adding ? "cancelEdit" : "ruleAdd")}</Button>

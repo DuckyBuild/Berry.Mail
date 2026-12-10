@@ -20,7 +20,7 @@
     border: 0;
     width: auto;
     height: auto;
-    background: color-mix(in srgb, var(--color-background) 55%, transparent);
+    background: var(--color-background);
     z-index: 10;
     display: grid;
     place-content: center;

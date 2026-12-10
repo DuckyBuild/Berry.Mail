@@ -20,7 +20,7 @@
       <strong>{domain.name}</strong>
       <span class:missing={!hostname}>{hostname ?? t("clientHostMissing")}</span>
     </span>
-    {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard} iconOnCompact>{t("wizardShort")}</Button>{/if}
+    {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard} iconOnCompact showDesktopIcon>{t("wizardShort")}</Button>{/if}
   </div>
 </div>
 
@@ -31,7 +31,6 @@
     min-width: 0;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-xl);
-    border-bottom: var(--size-border) solid var(--color-divider);
   }
   .hero {
     display: flex;

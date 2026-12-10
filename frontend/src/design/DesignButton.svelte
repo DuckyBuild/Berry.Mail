@@ -15,6 +15,7 @@
     icon,
     destructive = false,
     iconOnCompact = false,
+    showDesktopIcon = false,
     width = "hug",
   }: {
     /** 없으면 아이콘만 있는 단추다. 이때 label(스크린 리더 이름)이 필요하다. */
@@ -34,6 +35,7 @@
     destructive?: boolean;
     /** 좁은 화면(600 이하)에서는 글을 숨기고 테두리 없는 아이콘 단추로 그린다. 글은 스크린 리더 이름으로 남는다. */
     iconOnCompact?: boolean;
+    showDesktopIcon?: boolean;
     /** hug는 내용만큼, fill은 부모 너비를 채운다. */
     width?: "hug" | "fill";
   } = $props();
@@ -43,6 +45,7 @@
   class="DesignButton {variant} {size}"
   class:destructive
   class:iconOnCompact
+  class:showDesktopIcon
   class:fill={width === "fill"}
   class:textual={!!children}
   {type}
@@ -185,7 +188,7 @@
   }
   /* 넓은 화면은 글만, 좁은 화면은 아이콘만 보인다. */
   @media (min-width: 601px) {
-    .iconOnCompact.textual :global(.DesignIcon) {
+    .iconOnCompact.textual:not(.showDesktopIcon) :global(.DesignIcon) {
       display: none;
     }
   }

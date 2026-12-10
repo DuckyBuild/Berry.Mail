@@ -11,6 +11,8 @@
     subtitle,
     footer,
     flush = false,
+    borderless = false,
+    transparent = false,
     plainOnCompact = false,
     tone,
   }: {
@@ -24,6 +26,8 @@
     footer?: Snippet;
     /** 본문 여백을 없앤다. 줄마다 가장자리까지 구분선을 긋는 목록·표에 쓴다. */
     flush?: boolean;
+    borderless?: boolean;
+    transparent?: boolean;
     /** 좁은 화면(600 이하)에서는 테두리·배경 없이 내용만 놓는다. 안쪽 항목이 각자 카드일 때 쓴다. */
     plainOnCompact?: boolean;
     /** 색 상자. 없으면 흰 유리 상자다. 기능을 색으로 묶을 때 쓰고, 글은 그 색의 진한 글자색을 쓴다. */
@@ -32,7 +36,7 @@
   const id = $props.id();
 </script>
 
-<svelte:element this={title ? "section" : "div"} class="DesignCard {tone ?? ''}" class:wide class:plainOnCompact aria-labelledby={title ? id : undefined}>
+<svelte:element this={title ? "section" : "div"} class="DesignCard {tone ?? ''}" class:wide class:borderless class:transparent class:plainOnCompact aria-labelledby={title ? id : undefined}>
   {#if title || actions}
   <div class="head">
     <div class="heading">
@@ -56,6 +60,13 @@
     border: var(--size-rim) solid transparent;
     border-radius: var(--radius-xxxl);
     box-shadow: var(--glass-shadow);
+  }
+  .DesignCard.transparent {
+    background: transparent;
+  }
+  .DesignCard.borderless {
+    border: 0;
+    box-shadow: none;
   }
   .berry { background: var(--tint-berry); }
   .leaf { background: var(--tint-leaf); }
