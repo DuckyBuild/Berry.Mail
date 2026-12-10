@@ -3,11 +3,13 @@
   import { type IconName } from "../DesignIcon.svelte";
   import NavList from "../DesignNavList.svelte";
   import StampMark from "./StampMark.svelte";
+  import type { Berry } from "./berryArt";
   import TabBar from "./TabBar.svelte";
   import BottomSheet from "./BottomSheet.svelte";
   type Item = { id: string; text: string; icon?: IconName };
   let {
     brand,
+    berry,
     items,
     current,
     label,
@@ -21,6 +23,8 @@
     select,
   }: {
     brand: string;
+    /** 로고로 그릴 베리(고른 색 테마). */
+    berry?: Berry;
     items: Item[];
     current: string | null;
     label: string;
@@ -72,7 +76,7 @@
 <div class="NavBars">
   <!-- 페이지 맨 위에 고정되는 제품 이름 막대. 본문만 그 아래에서 스크롤한다. -->
   <header class="top">
-    <StampMark />
+    <StampMark {berry} />
     <span class="name">{brand}</span>
   </header>
   <TabBar

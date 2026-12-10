@@ -20,7 +20,7 @@
       <strong>{domain.name}</strong>
       <span class:missing={!hostname}>{hostname ?? t("clientHostMissing")}</span>
     </span>
-    {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard}/>{/if}
+    {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard} iconOnCompact>{t("wizardShort")}</Button>{/if}
   </div>
 </div>
 

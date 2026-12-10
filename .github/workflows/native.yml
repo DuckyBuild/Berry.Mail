@@ -117,7 +117,7 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: rmail-${{ matrix.target }}
+          name: berry-${{ matrix.target }}
           path: target/packages/
           if-no-files-found: error
           compression-level: 0
@@ -137,11 +137,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'rmail-*' --dir "$RUNNER_TEMP/native-packages"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'berry-*' --dir "$RUNNER_TEMP/native-packages"
           python3 scripts/stage_native_release.py "$GITHUB_REF_NAME" "$RUNNER_TEMP/native-packages" "$RUNNER_TEMP/release-assets" --repository "$GITHUB_REPOSITORY"
       - name: Create draft for the tested tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/check_release_tag.py "$(git rev-parse HEAD)"
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Blueberry Mail $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Berry $GITHUB_REF_NAME" --generate-notes

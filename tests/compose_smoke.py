@@ -158,7 +158,7 @@ try:
     export_path = env.get("RMAIL_TESTED_IMAGE_TAR")
     if export_path:
         if env.get("GITHUB_REF_TYPE") == "tag":
-            assert "v" + inside("mailserver", "version").removeprefix("Blueberry Mail ") == env["GITHUB_REF_NAME"]
+            assert "v" + inside("mailserver", "version").removeprefix("Berry ") == env["GITHUB_REF_NAME"]
         image = subprocess.check_output(["docker", "inspect", "--format", "{{.Image}}", container_id], text=True).strip()
         # Retain the exact tested filesystem when Compose removes its disposable project.
         subprocess.run(["docker", "image", "save", "--output", export_path + ".partial", image], check=True)

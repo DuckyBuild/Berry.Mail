@@ -26,7 +26,7 @@ fn unit(args: &[String]) -> io::Result<String> {
     // env execs the absolute binary path, including characters systemd prohibits in argv[0].
     // The colon prefix preserves literal dollar signs in each argument.
     Ok(format!(
-        "[Unit]\nDescription=Blueberry Mail mail server\n\n[Service]\nExecStart=:/usr/bin/env -- {}\nRestart=on-failure\nRestartSec=10\nUMask=0077\n\n[Install]\nWantedBy=default.target\n",
+        "[Unit]\nDescription=Berry mail server\n\n[Service]\nExecStart=:/usr/bin/env -- {}\nRestart=on-failure\nRestartSec=10\nUMask=0077\n\n[Install]\nWantedBy=default.target\n",
         words.join(" ")
     ))
 }

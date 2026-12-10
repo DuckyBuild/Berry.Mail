@@ -29,7 +29,7 @@ class NativeArchiveTest(unittest.TestCase):
                 binary.write_bytes(b"replacement build")
                 write_archive(archive, sources, windows)
 
-            with patch("package_native.subprocess.check_output", return_value="Blueberry Mail 0.1.0"), \
+            with patch("package_native.subprocess.check_output", return_value="Berry 0.1.0"), \
                  patch("package_native.write_archive", side_effect=rebuild):
                 with self.assertRaisesRegex(ValueError, "Archive verification failed for mailserver"):
                     package(binary, "aarch64-apple-darwin", output)
@@ -83,12 +83,12 @@ class NativeArchiveTest(unittest.TestCase):
                 stage(root, output, tag)
             documents = {name: ROOT / name for name in ("README.md", "LICENSE")}
             for target in sorted(TARGETS):
-                folder = root / ("rmail-" + target)
+                folder = root / ("berry-" + target)
                 folder.mkdir()
                 windows = target.endswith("windows-msvc")
                 binary = folder / ("mailserver.exe" if windows else "mailserver")
                 binary.write_bytes(target.encode())
-                stem = f"rmail-{version}-{target}"
+                stem = f"berry-{version}-{target}"
                 bom = folder / (stem + ".cdx.json")
                 original = json.dumps(native_sbom(ROOT, version, target, digest(binary))).encode()
                 bom.write_bytes(original)

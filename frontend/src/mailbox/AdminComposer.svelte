@@ -7,29 +7,29 @@
   import Dropdown from "../design/DesignDropdownButton.svelte";
   import Editor from "../design/DesignDocumentEditor.svelte";
   let {domains,scope,t,close,reply}:{reply:{from:string;to:string;subject:string;quote:string}|null;domains:Domain[];scope:string;t:(key:string)=>string;close:(sent:boolean)=>void}=$props();
-  let domain=$state(""), accounts=$state<Account[]>([]), account=$state("");
+  let accounts=$state<Account[]>([]), account=$state("");
   let to=$state(""),subject=$state(""),markdown=$state(""),html=$state("");
   let busy=$state(false),error=$state("");
   const active=$derived(domains.filter(d=>d.active && (!scope || String(d.id)===scope)));
   function report(e:unknown){error=e instanceof ApiError?e.code:"network"}
-  async function selectDomain(id:string,preferred?:string){
-    domain=id;account="";accounts=[];error="";
-    if(!id)return;
+  // 보낸 사람 목록은 보이는 모든 활성 도메인의 활성 계정을 도메인 순서대로 모은다.
+  async function loadSenders(preferred?:string){
     busy=true;
     try{
-      let cursor:number|null=null;
       const list:Account[]=[];
-      do{
-        const page=await readAccounts(Number(id),cursor);
-        list.push(...page.items.filter(a=>a.active));cursor=page.next;
-      }while(cursor!==null);
-      accounts=list;const sender=preferred?list.find(a=>a.address===preferred):list[0];account=sender?String(sender.id):"";
+      for(const d of active){
+        let cursor:number|null=null;
+        do{
+          const page=await readAccounts(d.id,cursor);
+          list.push(...page.items.filter(a=>a.active));cursor=page.next;
+        }while(cursor!==null);
+      }
+      accounts=list;const sender=(preferred&&list.find(a=>a.address===preferred))||list[0];account=sender?String(sender.id):"";
     }catch(e){report(e)}finally{busy=false}
   }
   onMount(()=>{
     to=reply?.to??"";subject=reply?.subject??"";
-    const initial=reply?active.find(d=>d.name===reply?.from.split("@").pop()):active[0];
-    void selectDomain(initial?String(initial.id):"",reply?.from);
+    void loadSenders(reply?.from);
   });
   async function send(){
     if(busy||!account)return;
@@ -42,9 +42,6 @@
 </script>
 <form class="document" onsubmit={e=>{e.preventDefault();void send()}}>
   <h2>{t("newMail")}</h2>
-  {#if !scope && active.length>1}
-    <Dropdown label={t("domains")} options={active.map(d=>({value:String(d.id),name:d.name}))} selected={domain} change={selectDomain} disabled={busy}/>
-  {/if}
   <div class="sender"><span>{t("fromMail")}</span>
     {#if accounts.length}<Dropdown variant="quiet" label={t("fromMail")} options={accounts.map(a=>({value:String(a.id),name:a.address}))} selected={account} change={v=>account=v} disabled={busy}/>
     {:else}<span>{t(busy?"loading":"sendersUnavailable")}</span>{/if}

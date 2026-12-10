@@ -55,7 +55,7 @@
     box-shadow: var(--glass-shadow);
     transition: transform var(--motion-fast) var(--easing-standard);
   }
-  /* 누를 수 있는 카드는 포인터를 올리면 블루베리 색으로 살짝 떠오른다. */
+  /* 누를 수 있는 카드는 포인터를 올리면 베리 색으로 살짝 떠오른다. */
   .DomainSummaryCard:hover {
     background: var(--tint-berry);
     transform: translateY(calc(var(--size-rim) * -1));

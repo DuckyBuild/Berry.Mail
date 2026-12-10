@@ -7,6 +7,7 @@
     label,
     disabled = false,
     collapsed = false,
+    compactRow = false,
     kind = "link",
     select,
   }: {
@@ -15,6 +16,8 @@
     label: string;
     disabled?: boolean;
     collapsed?: boolean;
+    /** 좁은 화면(compact)에서 세로 목록 대신 가로로 미는 알약 한 줄로 늘어놓는다. */
+    compactRow?: boolean;
     /** link: 화면 이동 링크(nav), button: 동작 단추 묶음(group). 모양은 같다. */
     kind?: "link" | "button";
     select: (id: string) => void;
@@ -30,6 +33,7 @@
   this={kind === "link" ? "nav" : "div"}
   class="DesignNavList"
   class:collapsed
+  class:compactRow
   role={kind === "link" ? undefined : "group"}
   aria-label={label}
 >
@@ -151,6 +155,30 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+  @media (max-width: 599px) {
+    .compactRow ul {
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .compactRow li {
+      flex: none;
+    }
+    .compactRow .item {
+      width: auto;
+      gap: var(--space-sm);
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      border-radius: var(--radius-full);
+      background: var(--glass-fill);
+      box-shadow: var(--glass-shadow-flat);
+      color: var(--color-text);
+    }
+    .compactRow .item[aria-current="page"] {
+      background: var(--tint-berry);
+      color: var(--color-berry-ink);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .item,

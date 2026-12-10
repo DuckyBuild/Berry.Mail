@@ -12,6 +12,8 @@
   import {setPageTitle} from "./design/Widgets/pageTitle";
   import NavBars from "./design/Widgets/NavBars.svelte";
   import AuthPanel from "./design/Widgets/AuthPanel.svelte";
+  import StampMark from "./design/Widgets/StampMark.svelte";
+  import { berryArt, showFavicon, type Berry } from "./design/Widgets/berryArt";
   import type { IconName } from "./design/DesignIcon.svelte";
   import AuditLog, {readAudit,type AuditPage} from "./pages/AuditLog.svelte";
   import Overview from "./pages/Overview.svelte";
@@ -43,6 +45,7 @@
   import { chooseLocale, translate } from "./services/language";
   import { loadTheme, selectTheme, themes } from "./services/theme";
   let theme = $state(loadTheme());
+  $effect(() => showFavicon(theme));
   let composing=$state(false);
   let adminMailbox=$state<ReturnType<typeof AdminMailbox>>();
   let loginCode = $state(""), showLoginCode = $state(false);
@@ -522,7 +525,9 @@
     selected={theme}
     label={t("theme")}
     change={(value) => theme = selectTheme(value)}
-  />
+  >
+    {#snippet optionIcon(option)}<StampMark small berry={option.value as Berry} />{/snippet}
+  </Dropdown>
   <Dropdown
     variant="quiet"
     --menu-medium-height="var(--tab-bar-surface-height)"
@@ -535,15 +540,15 @@
     change={(v) => act(() => language(v))}
   />
 {/snippet}
-{#if loadingScreen}<LoadingBar label={t("loading")}/>{/if}
+{#if loadingScreen}<LoadingBar label={t("loading")} image={berryArt[theme].fruit}/>{/if}
 <div class="shell" class:bare={!roles} inert={loadingScreen}>
   <div class="panel">
-    {#if !roles}<div class="toolbar">{@render settingsMenu()}</div>{/if}
     <div class="scroll" bind:this={scroller}>
   {#if roles}
     {#if currentTitle || screen==="domainDetail"}<h1 class="sr-only">{screen==="domainDetail"?selected?.name:currentTitle}</h1>{/if}
     <NavBars
       brand={t("product")}
+      berry={theme}
       items={navItems}
       current={railCurrent}
       label={t("mainMenu")}
@@ -663,7 +668,7 @@
           {t("retry")}
         </Button>
       {:else if screen === "login"}
-        <AuthPanel brand={t("product")} title={t("signIn")} description={t("loginHelp")}
+        <AuthPanel brand={t("product")} berry={theme} title={t("signIn")} description={t("loginHelp")}
           notice={passwordChanged ? t("securityChanged") : undefined} error={error ? t(error) : undefined}>
           {@render credentialForm()}
         </AuthPanel>
@@ -817,6 +822,7 @@
     </article>
   </main>
   {/if}
+      {#if !roles}<div class="toolbar">{@render settingsMenu()}</div>{/if}
     </div>
   </div>
 </div>

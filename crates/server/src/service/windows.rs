@@ -37,7 +37,7 @@ pub(super) fn manage(
         launch_arguments.extend(arguments.into_iter().skip(2).map(OsString::from));
         let info = ServiceInfo {
             name: name.into(),
-            display_name: format!("Blueberry Mail ({})", data.display()).into(),
+            display_name: format!("Berry ({})", data.display()).into(),
             service_type: ServiceType::OWN_PROCESS,
             start_type: ServiceStartType::AutoStart,
             error_control: ServiceErrorControl::Normal,

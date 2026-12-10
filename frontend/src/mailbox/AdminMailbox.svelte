@@ -2,7 +2,6 @@
   import PageTitle from "../design/Widgets/PageTitle.svelte";
   import {onMount} from "svelte";
   import {api, ApiError, type Page} from "../services/api";
-  import {formatBytes} from "../services/format";
   import type {Domain} from "../services/domain-directory";
   import Card from "../design/DesignCard.svelte";
   import NavList from "../design/DesignNavList.svelte";
@@ -105,7 +104,7 @@
   <div class="mail-layout" class:writing={composing} style:--page-rows={pageSize}>
   <nav aria-label={t("mailbox")}>
     <DomainDropdown variant="quiet" label={t("domains")} options={[{value:"",name:t("mailboxAllDomains")},...domains.map(d=>({value:String(d.id),name:d.name}))]} selected={domain} disabled={busy} change={v=>{if(v===domain || !leaveComposer())return;domain=v;offset=0;void load()}}/>
-    <NavList kind="button" label={t("mailbox")} current={composing?"compose":folder} disabled={busy}
+    <NavList kind="button" compactRow label={t("mailbox")} current={composing?"compose":folder} disabled={busy}
       items={[{id:"compose",text:t("newMail"),icon:"compose"},...folders.map(item=>({...item,text:t("folder"+item.id)}))]}
       select={name=>{
         if(name==="compose"){if(composing)return;selectEntry(null);reply=null;startCompose();return}
@@ -143,7 +142,7 @@
       <li><button class="message-row" onclick={()=>{selectEntry(entry);void openBody()}}>
         <span class="mark"><Icon name="mailbox"/></span>
         <strong class="address">{entry.address}</strong>
-        <span class="metadata"><time datetime={new Date(entry.date*1000).toISOString()}>{new Date(entry.date*1000).toLocaleString(lang)}</time><span>{formatBytes(entry.bytes,lang)}</span></span>
+        <time class="metadata" datetime={new Date(entry.date*1000).toISOString()}>{new Date(entry.date*1000).toLocaleString(lang)}</time>
         <Icon name="chevronRight"/>
       </button></li>
     {/each}
@@ -169,7 +168,6 @@
   }
   @media (max-width: 600px) {
     .mail-layout { --button-medium-height: var(--size-hit-touch); }
-    .mail-layout.writing { align-content: start; }
   }
   .pagination{justify-content:center}
   .reader-tools,.reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-xs)}
@@ -195,5 +193,5 @@
   .metadata{display:grid;gap:var(--space-xs);text-align:end;color:var(--color-text-secondary);font-size:var(--text-caption-size);font-variant-numeric:tabular-nums}
   strong{overflow-wrap:anywhere}
   pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-  @media(max-width:600px){.writing nav{border-inline-end:0;padding-inline-end:0;border-block-end:var(--size-border) solid var(--color-divider);padding-block-end:var(--space-sm)}.writing{grid-template-columns:minmax(0,1fr)}.message-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mark,.message-row>:global(svg){display:none}}
+  @media(max-width:600px){.mail-layout{grid-template-columns:minmax(0,1fr);align-content:start}nav{grid-template-columns:minmax(0,1fr);border-inline-end:0;padding-inline-end:0;border-block-end:var(--size-border) solid var(--color-divider);padding-block-end:var(--space-sm)}.message-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mark,.message-row>:global(svg){display:none}}
 </style>

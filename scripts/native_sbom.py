@@ -42,7 +42,7 @@ def native_sbom(root, version, target, binary_hash):
     return {
         "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
         "metadata": {"component": {
-            "type": "application", "name": "Blueberry Mail", "version": version,
+            "type": "application", "name": "Berry", "version": version,
             "hashes": [{"alg": "SHA-256", "content": binary_hash}],
             "properties": [{"name": "rmail:target", "value": target},
                            {"name": "rmail:inventory", "value": "Third-party Cargo and npm lockfile entries, including build, test and optional platform packages."}],

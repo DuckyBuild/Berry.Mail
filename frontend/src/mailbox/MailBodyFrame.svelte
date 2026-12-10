@@ -13,8 +13,9 @@
     const root=document.documentElement;
     const media=matchMedia("(prefers-color-scheme: dark)");
     function sync(){
-      const choice=root.dataset.theme;
-      scheme=choice==="dark"||choice==="light"?choice:media.matches?"dark":"light";
+      // Each theme sets color-scheme to light or dark; without a theme the root allows both and the device decides.
+      const chosen=getComputedStyle(root).colorScheme;
+      scheme=chosen==="dark"||chosen==="light"?chosen:media.matches?"dark":"light";
     }
     sync();
     const observer=new MutationObserver(sync);

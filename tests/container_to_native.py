@@ -1,4 +1,4 @@
-"""Restore a snapshot from a local Blueberry Mail Docker image into a disposable native instance."""
+"""Restore a snapshot from a local Berry Docker image into a disposable native instance."""
 import imaplib
 import json
 import secrets

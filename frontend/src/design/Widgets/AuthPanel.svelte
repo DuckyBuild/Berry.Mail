@@ -2,8 +2,10 @@
   import type { Snippet } from "svelte";
   import Card from "../DesignCard.svelte";
   import StampMark from "./StampMark.svelte";
+  import type { Berry } from "./berryArt";
   let {
     brand,
+    berry,
     title,
     description,
     notice,
@@ -12,6 +14,8 @@
   }: {
     /** 카드 위에 로고와 함께 놓는 제품 이름. */
     brand: string;
+    /** 로고로 그릴 베리(고른 색 테마). */
+    berry?: Berry;
     title: string;
     /** 제목 아래 한 줄 안내. */
     description?: string;
@@ -26,7 +30,7 @@
 
 <!-- 로그인 전 화면 틀: 가운데에 로고와 제품 이름, 그 아래 제목·안내·입력을 담은 카드 하나. -->
 <div class="AuthPanel">
-  <div class="brand"><StampMark /><span>{brand}</span></div>
+  <div class="brand"><StampMark {berry} /><span>{brand}</span></div>
   <Card>
     <div class="heading">
       <h1>{title}</h1>

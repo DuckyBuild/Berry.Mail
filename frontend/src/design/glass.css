@@ -1,4 +1,4 @@
-/* 블루베리 유리 상자. 바탕은 위가 밝고 아래로 옅은 색이 돌며, 테두리는 아래로 갈수록 진하고, 안쪽 가장자리에 흰 빛이 돈다.
+/* 베리 유리 상자. 바탕은 위가 밝고 아래로 옅은 색이 돌며, 테두리는 아래로 갈수록 진하고, 안쪽 가장자리에 흰 빛이 돈다.
    모든 위젯이 이 변수만 써서 같은 모양을 낸다. 값은 tokens.css의 색·간격 토큰에서 온다. */
 :root {
   --glass-fill: linear-gradient(170deg, var(--color-glass-top), var(--color-glass-bottom)) padding-box,

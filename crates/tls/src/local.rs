@@ -62,7 +62,7 @@ impl LocalIdentity {
                 .map_err(io::Error::other)?;
         params
             .distinguished_name
-            .push(DnType::CommonName, "Blueberry Mail local dashboard");
+            .push(DnType::CommonName, "Berry local dashboard");
         params.not_before = now - Duration::minutes(5);
         params.not_after = now + Duration::days(365);
         params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];

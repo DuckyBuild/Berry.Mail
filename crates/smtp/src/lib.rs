@@ -104,7 +104,7 @@ fn session<S: Store>(
     };
     let mut input = BufReader::new(transport);
     let mut failures = 0;
-    write!(input.get_mut(), "220 {hostname} ESMTP Blueberry Mail\r\n")?;
+    write!(input.get_mut(), "220 {hostname} ESMTP Berry\r\n")?;
     let mut greeting = None;
     let mut extended = false;
     let mut sender = None;

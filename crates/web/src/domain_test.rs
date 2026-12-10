@@ -101,7 +101,7 @@ async fn run<S: Store>(
             DraftContent {
                 from: address,
                 to: recipient,
-                subject: format!("Blueberry Mail delivery test {marker}"),
+                subject: format!("Berry delivery test {marker}"),
                 markdown:
                     "Please reply to this message and keep its subject to confirm inbound delivery."
                         .into(),

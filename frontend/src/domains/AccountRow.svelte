@@ -27,8 +27,8 @@
   </div>
   <div class="tools" role="group" aria-label={account.address}>
     <ActivationButton scope="accounts" id={account.id} name={account.address} bind:active={account.active} {t} {busy} {act} {onDisabled}/>
-    <Button disabled={busy} variant="plain" icon="limits" label={t("accountLimits")} onclick={limits}>{t("actionLimits")}</Button>
-    {#if account.can_reset_password && !editing}<Button variant="plain" icon="admins" label={t("resetAccountPassword")} disabled={busy} onclick={()=>editing=true}>{t("resetAccountPassword")}</Button>{/if}
+    <Button disabled={busy} variant="plain" iconOnCompact icon="limits" label={t("accountLimits")} onclick={limits}>{t("actionLimits")}</Button>
+    {#if account.can_reset_password && !editing}<Button variant="plain" iconOnCompact icon="admins" label={t("resetAccountPassword")} disabled={busy} onclick={()=>editing=true}>{t("resetAccountPassword")}</Button>{/if}
     {#if account.can_reset_password}<DeletionButton scope="accounts" id={account.id} name={account.address} {busy} {act} {t} {refresh}/>{/if}
   </div>
   {#if account.can_reset_password}<AccountPasswordReset bind:editing {account} {t} {busy} {act}/>{/if}

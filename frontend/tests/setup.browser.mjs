@@ -201,7 +201,8 @@ async function run() {
   if (!measureSetup) {
     await page.emulateMedia({colorScheme:"light"});
     await click("Appearance");
-    await page.getByRole("menuitemradio", {name:"Dark", exact:true}).click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+    await page.getByRole("menuitemradio", {name:"Blueberry", exact:true}).click();
     assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).colorScheme), "dark");
     if (!remoteMode) {
       await page.reload();
@@ -209,8 +210,12 @@ async function run() {
       assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     }
     await click("Appearance");
-    await page.getByRole("menuitemradio", {name:"System", exact:true}).click();
-    assert.equal(await page.locator("html").getAttribute("data-theme"), null);
+    await page.getByRole("menuitemradio", {name:"Raspberry", exact:true}).click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "raspberry");
+    assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).colorScheme), "dark");
+    await click("Appearance");
+    await page.getByRole("menuitemradio", {name:"Strawberry", exact:true}).click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     async function browserLanguage(tag) {
       await page.evaluate(value => {
         Object.defineProperty(navigator, "languages", { configurable: true, value: [value] });
@@ -551,7 +556,7 @@ async function run() {
     await wizard.getByText("No matching reply in the inbox yet.").waitFor();
     execFileSync(process.platform==="win32"?"python":"python3",["-c",[
       "import smtplib,sys","from email.message import EmailMessage",
-      "m=EmailMessage();m['From']='tester@fixture.example';m['To']='alice@browser.example';m['Subject']='Re: Blueberry Mail delivery test '+sys.argv[2];m.set_content('test reply')",
+      "m=EmailMessage();m['From']='tester@fixture.example';m['To']='alice@browser.example';m['Subject']='Re: Berry delivery test '+sys.argv[2];m.set_content('test reply')",
       "with smtplib.SMTP('127.0.0.1',int(sys.argv[1])) as c: c.send_message(m)"
     ].join("\n"),String(smtpPort),marker]);
     await wizard.getByRole("button",{name:"Check for reply"}).click();

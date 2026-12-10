@@ -1,27 +1,34 @@
 const key = "rmail.theme";
-export const themes = ["system", "light", "dark"] as const;
+export const themes = ["strawberry", "raspberry", "blueberry"] as const;
 type Theme = typeof themes[number];
 
-function apply(value: string | null): Theme {
-  const theme = value === "light" || value === "dark" ? value : "system";
-  if (theme === "system") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
+// Strawberry (the default) and blueberry are the token file's light and dark palettes. Raspberry is an extra
+// dark theme generated into themes.css. The attribute is always set so the device's dark mode does not switch palettes.
+const slot: Record<Theme, string> = { strawberry: "light", raspberry: "raspberry", blueberry: "dark" };
+
+function parse(value: string | null): Theme {
+  if (value === "blueberry" || value === "dark") return "blueberry";
+  if (value === "raspberry") return "raspberry";
+  return "strawberry";
+}
+
+function apply(theme: Theme): Theme {
+  document.documentElement.dataset.theme = slot[theme];
   return theme;
 }
 
 export function loadTheme(): Theme {
   try {
-    return apply(localStorage.getItem(key));
+    return apply(parse(localStorage.getItem(key)));
   } catch {
-    return apply(null);
+    return apply("strawberry");
   }
 }
 
 export function selectTheme(value: string): Theme {
-  const theme = apply(value);
+  const theme = apply(parse(value));
   try {
-    if (theme === "system") localStorage.removeItem(key);
-    else localStorage.setItem(key, theme);
+    localStorage.setItem(key, theme);
   } catch {
     // The current tab can still use the selection when storage is unavailable.
   }

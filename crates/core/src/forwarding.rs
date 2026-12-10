@@ -210,7 +210,7 @@ impl<S: Store> MailCore<S> {
         let hash = code.digest();
         let date = httpdate::fmt_http_date(std::time::SystemTime::now()).replace("GMT", "+0000");
         let message = format!(
-            "Return-Path: <{sender}>\r\nFrom: <{sender}>\r\nTo: <{address}>\r\nDate: {date}\r\nSubject: Confirm Blueberry Mail forwarding destination\r\nAuto-Submitted: auto-generated\r\nContent-Type: text/plain; charset=us-ascii\r\n\r\nA forwarding destination was requested for {sender}.\r\nEnter this code in that account within 30 minutes:\r\n{}\r\nIf you did not request this, you can ignore this message.\r\n",
+            "Return-Path: <{sender}>\r\nFrom: <{sender}>\r\nTo: <{address}>\r\nDate: {date}\r\nSubject: Confirm Berry forwarding destination\r\nAuto-Submitted: auto-generated\r\nContent-Type: text/plain; charset=us-ascii\r\n\r\nA forwarding destination was requested for {sender}.\r\nEnter this code in that account within 30 minutes:\r\n{}\r\nIf you did not request this, you can ignore this message.\r\n",
             code.bearer()
         );
         let staged = self.0.stage(message.as_bytes())?;

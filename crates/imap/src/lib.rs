@@ -398,7 +398,7 @@ fn session<S: Store>(
     };
     write!(
         input.get_mut(),
-        "* OK [CAPABILITY {}] Blueberry Mail ready\r\n",
+        "* OK [CAPABILITY {}] Berry ready\r\n",
         capabilities(encrypted)
     )?;
     let codec = CommandCodec::default();

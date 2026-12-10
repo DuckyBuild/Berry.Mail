@@ -34,7 +34,7 @@
     font-weight: var(--text-body-bold-weight);
     white-space: nowrap;
   }
-  /* 상태마다 블루베리 색 상자 하나: 진행은 남색, 성공은 잎 초록, 실패는 베리 분홍. */
+  /* 상태마다 베리 색 상자 하나: 진행은 베리색, 성공은 잎 초록, 실패는 베리 분홍. */
   .neutral {
     --badge-fill: var(--glass-fill);
     --badge-foreground: var(--color-on-neutral-soft);

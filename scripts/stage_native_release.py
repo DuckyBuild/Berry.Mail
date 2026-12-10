@@ -34,8 +34,8 @@ def stage(artifacts, output, tag, repository="woodgh/rmail"):
         assets.mkdir()
         lines = []
         for target in sorted(TARGETS):
-            folder = artifacts / f"rmail-{target}"
-            stem = f"rmail-{version}-{target}"
+            folder = artifacts / f"berry-{target}"
+            stem = f"berry-{version}-{target}"
             windows = target.endswith("windows-msvc")
             archive = assets / (stem + (".zip" if windows else ".tar.gz"))
             bom = assets / (stem + ".cdx.json")

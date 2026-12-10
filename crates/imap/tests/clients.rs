@@ -38,7 +38,7 @@ async fn run_client(client: Client) {
     let ca_key = KeyPair::generate().unwrap();
     let mut ca = CertificateParams::default();
     ca.distinguished_name
-        .push(DnType::CommonName, "Blueberry Mail test CA");
+        .push(DnType::CommonName, "Berry test CA");
     ca.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     ca.key_usages.push(KeyUsagePurpose::KeyCertSign);
     let trust = dir.path().join("ca.pem");

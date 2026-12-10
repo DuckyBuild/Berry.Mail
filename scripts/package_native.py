@@ -52,20 +52,20 @@ def write_archive(archive, sources, windows):
 
 def package(binary, target, output, delivery_report=None):
     version = subprocess.check_output([str(binary), "version"], text=True).strip()
-    match = re.fullmatch(r"Blueberry Mail ([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?)", version)
+    match = re.fullmatch(r"Berry ([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?)", version)
     if not match:
         raise ValueError(f"Unexpected mailserver version: {version!r}")
     windows = target.endswith("windows-msvc")
     name = "mailserver.exe" if windows else "mailserver"
     sources = {name: binary, "LICENSE": ROOT / "LICENSE", "README.md": ROOT / "README.md"}
-    archive_name = f"rmail-{match[1]}-{target}" + (".zip" if windows else ".tar.gz")
+    archive_name = f"berry-{match[1]}-{target}" + (".zip" if windows else ".tar.gz")
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temporary:
         work = Path(temporary)
         archive = work / archive_name
         unpacked = work / "unpacked"
         unpacked.mkdir()
-        bom = work / f"rmail-{match[1]}-{target}.cdx.json"
+        bom = work / f"berry-{match[1]}-{target}.cdx.json"
         binary_hash = digest(binary)
         inventory = native_sbom(ROOT, match[1], target, binary_hash)
         bom.write_bytes((json.dumps(inventory, indent=2) + "\n").encode("utf-8"))

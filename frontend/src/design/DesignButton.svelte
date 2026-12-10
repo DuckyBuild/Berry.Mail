@@ -152,7 +152,7 @@
     --button-edge: var(--button-primary-border);
     --button-border-width: var(--button-primary-border-width);
   }
-  /* 주 단추는 위가 밝은 블루베리 판에 아래로 진해지는 테두리를 두른다. */
+  /* 주 단추는 위가 밝은 베리색 판에 아래로 진해지는 테두리를 두른다. */
   .primary:not(.iconOnCompact) {
     border: var(--size-rim) solid transparent;
     background: var(--primary-fill);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run in the directory of the existing Blueberry Mail VPS Compose project.
+# Run in the directory of the existing Berry VPS Compose project.
 set -eu
 release=https://github.com/woodgh/BlueberryMail/releases/download/vps-dashboard-3
 image=blueberry-dashboard-amd64.tar.gz

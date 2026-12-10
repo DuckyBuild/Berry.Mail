@@ -17,7 +17,7 @@ use std::{path::PathBuf, process::ExitCode};
 #[command(
     name = "mailserver",
     version,
-    about = "Blueberry Mail self-hosted mail server"
+    about = "Berry self-hosted mail server"
 )]
 struct Cli {
     #[arg(long, global = true, default_value = "./data")]
@@ -290,7 +290,7 @@ async fn execute(
                 serde_json::to_string_pretty(&config::RuntimeConfig::read(&cli.data_dir)?)?
             );
         }
-        Command::Version => println!("Blueberry Mail {}", env!("CARGO_PKG_VERSION")),
+        Command::Version => println!("Berry {}", env!("CARGO_PKG_VERSION")),
         Command::ResetPassword {
             login,
             password_stdin,

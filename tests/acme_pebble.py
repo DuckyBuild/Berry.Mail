@@ -127,7 +127,7 @@ with open(os.environ['RMAIL_HOOK_LOG'],'a') as f:
             config = store/"runtime-config.json"
             for _ in range(100):
                 if server.poll() is not None:
-                    raise RuntimeError("Blueberry Mail exited on startup")
+                    raise RuntimeError("Berry exited on startup")
                 if config.exists():
                     break
                 time.sleep(.05)
