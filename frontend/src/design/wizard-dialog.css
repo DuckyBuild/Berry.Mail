@@ -1,0 +1,11 @@
+.wizard-dialog{width:min(calc(100% - var(--space-xl)),var(--breakpoint-regular));max-height:calc(100dvh - var(--space-xl));padding:0;border:var(--size-border) solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-raised);color:var(--color-text);box-shadow:var(--shadow-mid)}
+  .wizard-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+  .wizard-dialog::backdrop{background:var(--color-text);opacity:.4}
+  .wizard-dialog > .dialog-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-lg);padding:var(--space-xl)}
+  .wizard-dialog > header,.wizard-dialog > footer{display:flex;align-items:center;gap:var(--space-sm)}.wizard-dialog > header,.wizard-dialog > footer{
+    flex:none;
+    padding:var(--space-sm) var(--space-xl);
+    background:var(--color-surface);
+  }
+  .wizard-dialog > header{justify-content:space-between;border-bottom:var(--size-border) solid var(--color-divider)}
+  .wizard-dialog > footer{justify-content:flex-end;border-top:var(--size-border) solid var(--color-divider)}

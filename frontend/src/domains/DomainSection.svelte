@@ -4,7 +4,8 @@
   import { ApiError } from "../services/api";
   import Card from "../design/DesignCard.svelte";
   import Button from "../design/DesignButton.svelte";
-  let { id, load, children, t }: {
+  let { id, load, children, t, framed = true }: {
+    framed?: boolean;
     id: string; load: () => Promise<T>; children: Snippet<[T, () => void]>;
     t: (key: string) => string;
   } = $props();
@@ -20,7 +21,7 @@
 </script>
 
 <div id={"domain-" + id}>
-  <Card>
+  {#snippet content()}
     {#await request}
       <p role="status" class="loading-message">{t("loading")}</p>
     {:then data}
@@ -29,5 +30,6 @@
       <p role="alert">{t(error instanceof ApiError ? error.code : "network")}</p>
       <Button variant="secondary" onclick={refresh}>{t("retry")}</Button>
     {/await}
-  </Card>
+  {/snippet}
+  {#if framed}<Card>{@render content()}</Card>{:else}{@render content()}{/if}
 </div>

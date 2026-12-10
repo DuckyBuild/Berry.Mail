@@ -1,5 +1,6 @@
 <script lang="ts">
   import {spfConfirmations,isConfirmed,confirmSenders} from "./spfConfirmation";
+  import "../design/wizard-dialog.css";
   import {onMount,tick,untrack} from "svelte";
   import {api,ApiError} from "../services/api";
   import {readAccounts,type Domain} from "../services/domain-directory";
@@ -112,9 +113,9 @@
   function finish(){if(!busy)close(changed)}
   const titles=["domainStep","dnsTitle","wizardMailTest"];
 </script>
-<dialog bind:this={dialog} aria-labelledby="wizard-heading" oncancel={e=>{e.preventDefault();finish()}}>
+<dialog class="wizard-dialog" bind:this={dialog} aria-labelledby="wizard-heading" oncancel={e=>{e.preventDefault();finish()}}>
   <header><small>{step+1} / 3</small><Button size="small" variant="plain" disabled={busy} onclick={finish}>{t("closeMenu")}</Button></header>
-  <div class="wizard">
+  <div class="wizard dialog-body">
     <h2 id="wizard-heading">{t(titles[step])}</h2>
     {#if step===0}
       <form id="register-domain" onsubmit={e=>{e.preventDefault();void work(register)}}>
@@ -156,17 +157,6 @@
       <Button size="small" disabled={busy||(step===0&&!name.trim())} onclick={()=>work(next)}>{t(step===2?"wizardFinish":"queueNextShort")}</Button></footer>
 </dialog>
 <style>
-  dialog{width:min(calc(100% - var(--space-xl)),var(--breakpoint-regular));max-height:calc(100dvh - var(--space-xl));padding:0;border:var(--size-border) solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-raised);color:var(--color-text);box-shadow:var(--shadow-mid)}
-  dialog[open]{display:flex;flex-direction:column;overflow:hidden}
-  dialog::backdrop{background:var(--color-text);opacity:.4}
-  .wizard{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-lg);padding:var(--space-xl)}
-  header,footer{display:flex;align-items:center;gap:var(--space-sm)}header,footer{
-    flex:none;
-    padding:var(--space-sm) var(--space-xl);
-    background:var(--color-surface);
-  }
-  header{justify-content:space-between;border-bottom:var(--size-border) solid var(--color-divider)}
-  footer{justify-content:flex-end;border-top:var(--size-border) solid var(--color-divider)}
   .inputs{display:grid;gap:var(--space-md);grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--space-xxxl)*4)),1fr))}
   h2,p{margin:0}
 </style>

@@ -23,6 +23,7 @@
   import Aliases from "./domains/Aliases.svelte";
   import { readAliasDirectory, readAccounts, type Account, type Domain, type DomainSummary, type Page } from "./services/domain-directory";
   import DomainList from "./domains/DomainList.svelte";
+  import DesignDialog from "./design/DesignDialog.svelte";
   import DomainSection from "./domains/DomainSection.svelte";
   import DomainAccounts from "./domains/DomainAccounts.svelte";
   import DomainNameField from "./domains/DomainNameField.svelte";
@@ -192,6 +193,7 @@
     limitsView={endpoint,name,domain:scope==="domains",usage:await api<Usage>(endpoint)};
     screen="limits";
   }
+  let dnsDialog = $state<DesignDialog>();
   let dnsPlan=$state<DnsPlan|null>(null);
   async function loadDns(domain:Domain) {
     dnsPlan=await api<DnsPlan>("domains/"+domain.id+"/dns");
@@ -579,6 +581,7 @@
     </aside>{/if}
     <article aria-busy={busy} class:wide class:full>
       {#if domainHeader && selected && domainTab}<DomainHeader domain={selected} back={()=>act(()=>loadDomains())} hostname={selectedSummary?.mail_hostname ?? null}
+          openDns={screen === "domainDetail" ? () => dnsDialog?.open() : undefined}
           openWizard={screen === "domainDetail" && roles?.server_admin && selectedSummary ? ()=>wizard={domain:selectedSummary} : undefined}
           {t} disabled={busy}/>{/if}
       {#snippet credentialForm()}
@@ -741,9 +744,11 @@
             <DomainSection id="rules" load={()=>Promise.all([readRules(domain.id),api<number|null>(thresholdPath(domain.id))])} {t}>
               {#snippet children(data)}<SenderRules server={false} {domain} initial={data[0]} threshold={data[1]} {t} {act} {busy}/>{/snippet}
             </DomainSection>
-            <DomainSection id="dns" load={()=>api<DnsPlan>(base+"/dns")} {t}>
-              {#snippet children(initial)}<DnsConfiguration serverAdmin={!!roles?.server_admin} domainId={domain.id} updated={plan=>{domain.mail_hostname=plan.settings?.hostname ?? null; domain.ownership_verified_at=plan.ownership?.verified_at ?? null;}} {initial} {lang} {t} {act} {busy}/>{/snippet}
-            </DomainSection>
+            <DesignDialog bind:this={dnsDialog} doneLabel={t("wizardFinish")} label={t("dnsTitle")}>
+              <DomainSection id="dns" framed={false} load={()=>api<DnsPlan>(base+"/dns")} {t}>
+                {#snippet children(initial)}<DnsConfiguration serverAdmin={!!roles?.server_admin} domainId={domain.id} updated={plan=>{domain.mail_hostname=plan.settings?.hostname ?? null; domain.ownership_verified_at=plan.ownership?.verified_at ?? null;}} {initial} {lang} {t} {act} {busy}/>{/snippet}
+              </DomainSection>
+            </DesignDialog>
           {/key}
         </DomainOverview>
       {:else if screen==="domainTraffic" && selected}

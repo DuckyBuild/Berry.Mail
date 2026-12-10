@@ -2,12 +2,13 @@
   import Button from "../design/DesignButton.svelte";
   import DomainFavicon from "./DomainFavicon.svelte";
   import type { Domain } from "../services/domain-directory";
-  let { domain, hostname, t, disabled = false, back, openWizard }: {
+  let { domain, hostname, t, disabled = false, back, openWizard, openDns }: {
     domain: Domain;
     hostname: string | null;
     t: (key: string) => string;
     disabled?: boolean;
     back: () => void;
+    openDns?: () => void;
     openWizard?: () => void;
   } = $props();
 </script>
@@ -21,6 +22,7 @@
       <span class:missing={!hostname}>{hostname ?? t("clientHostMissing")}</span>
     </span>
     {#if openWizard}<Button icon="wand" variant="plain" size="small" label={t("wizardResume")} {disabled} onclick={openWizard} iconOnCompact showDesktopIcon>{t("wizardShort")}</Button>{/if}
+    {#if openDns}<Button icon="dns" variant="plain" size="small" label={t("dnsTitle")} {disabled} onclick={openDns} iconOnCompact showDesktopIcon>{t("dnsTitle")}</Button>{/if}
   </div>
 </div>
 
